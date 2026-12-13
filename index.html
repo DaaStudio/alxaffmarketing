@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <title>Affiliate Marketing</title>
+<!-- SheetJS Kütüphanesi (XLS/XLSX okumak için) -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --bg: #0b1220; --bg2: #111a2e; --card: #131e35; --card2: #1a2742;
@@ -396,7 +398,7 @@
 
 <header>
   <div class="brand">
-    <img class="brand-logo" src="https://i.hizliresim.com/oc5c9aq9.png" alt="Daa Studio">
+    <img class="brand-logo" src="alxlogo.png" alt="Daa Studio">
     <div class="brand-title">Affiliate <b>Marketing</b></div>
   </div>
   <div class="header-actions">
@@ -566,9 +568,12 @@
   "use strict";
 
   var PLAY_STORE_HOT_APP_LINK = "https://play.google.com/store/apps/details?id=com.DaaStudio.BudgetBuddyShop";
+  var PLAY_URL = "https://play.google.com/store/apps/details?id=com.DaaStudio.AliExpressAffiliate";
+  
   var HOT_FILES = {
-    hot_deals: 'hot_products/hot_deals.csv'
+    hot_deals: 'hot_products/hot_deals.xlsx' // .xls veya .xlsx uzantılı olabilir
   };
+  
   var hotProductsCache = {};
   var currentDisplayList = [];
   var hotDisplayIndex = 0;
@@ -636,8 +641,6 @@
     { key: "toysGames", name: "Toys & Games", icon: "🧸", url: "https://s.click.aliexpress.com/e/_c3LJ90C9", group: "all" },
     { key: "womensClothing", name: "Women's Clothing", icon: "👗", url: "https://s.click.aliexpress.com/e/_c3G5ZEhB", group: "all" }
   ];
-
-  var PLAY_URL = "https://play.google.com/store/apps/details?id=com.DaaStudio.AlibabaAffiliate";
 
   var LANGS = [
     { code: "en", label: "English", flag: "🇬🇧" },
@@ -987,23 +990,23 @@
   function $(id) { return document.getElementById(id); }
   function openPlayStore() { window.location.href = PLAY_URL; }
 
-  var currentTheme = "dark";
-  try { currentTheme = localStorage.getItem("theme") || "dark"; } catch(e) {}
-  function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    currentTheme = theme;
-    var sw = $("themeSwitch");
-    if (sw) sw.classList.toggle("on", theme === "dark");
-    try { localStorage.setItem("theme", theme); } catch(e) {}
-  }
-  $("themeSwitch").addEventListener("click", function(){ applyTheme(currentTheme === "dark" ? "light" : "dark"); });
-  applyTheme(currentTheme);
+  // VARSAYILAN AYARLAR: Dil İngilizce, App Modu Open in Media (false)
+  var currentLang = "en";
+  try {
+    var savedLang = localStorage.getItem("lang");
+    if (savedLang && I18N[savedLang]) currentLang = savedLang;
+  } catch(e) {}
 
-  var appMode = false;
-  try { 
+  var appMode = false; // false = Open in Media (Varsayılan)
+  try {
     var savedMode = localStorage.getItem("appMode");
     if (savedMode !== null) appMode = savedMode === "true";
   } catch(e) {}
+  
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem("theme", theme); } catch(e) {}
+  }
   
   function applyAppMode(mode, sendMessage) {
     appMode = mode;
@@ -1019,13 +1022,14 @@
     }
   }
 
+  $("themeSwitch").addEventListener("click", function(){ 
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); 
+  });
+  applyTheme(localStorage.getItem("theme") || "dark");
+
   $("appModeSwitch").addEventListener("click", function(){ 
     applyAppMode(!appMode, true);
   });
-
-  var currentLang = "en";
-  try { currentLang = localStorage.getItem("lang") || "en"; } catch(e) {}
-  if (!I18N[currentLang]) currentLang = "en";
 
   function t(key) {
     var dict = I18N[currentLang] || I18N.en;
@@ -1167,76 +1171,57 @@
     });
   });
 
-  function parseHotData(text) {
-    text = text.replace(/^\uFEFF/, '').trim();
-    var lines = text.split(/\r?\n/);
-    var products = [];
-    var startIndex = 0;
-    if (lines.length > 0 && lines[0].toLowerCase().includes('productid')) {
-      startIndex = 1;
-    }
-    for (var i = startIndex; i < lines.length; i++) {
-      var line = lines[i].trim();
-      if (!line) continue;
+  function parseHotData(arrayBuffer) {
+    try {
+      var workbook = XLSX.read(arrayBuffer, { type: 'array' });
+      var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      var jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
       
-      var delimiter = line.includes('\t') ? '\t' : ',';
-      var parts = [];
-      if (delimiter === ',') {
-        var current = '';
-        var inQuotes = false;
-        for (var j = 0; j < line.length; j++) {
-          var char = line[j];
-          if (char === '"') {
-            inQuotes = !inQuotes;
-          } else if (char === ',' && !inQuotes) {
-            parts.push(current.trim());
-            current = '';
-          } else {
-            current += char;
-          }
+      var products = [];
+      // Satır 0 başlık, veri 1. satırdan başlar
+      for (var i = 1; i < jsonData.length; i++) {
+        var row = jsonData[i];
+        if (!row || row.length < 15) continue;
+        
+        var imageUrl = (row[1] || "").toString().trim();
+        var productDesc = (row[3] || "").toString().trim();
+        var originPrice = (row[4] || "").toString().trim();
+        var discountPrice = (row[5] || "").toString().trim();
+        var discount = (row[6] || "").toString().trim();
+        var currency = (row[7] || "").toString().trim();
+        var promotionUrl = (row[14] || "").toString().trim();
+        var codeName = (row[15] || "").toString().trim();
+
+        if (!imageUrl || !promotionUrl) continue;
+
+        var title = productDesc || "Product";
+        var price = "";
+        if (discountPrice && discountPrice !== "0" && discountPrice !== "") {
+          price = (currency ? currency + " " : "") + discountPrice;
+        } else {
+          price = (currency ? currency + " " : "") + originPrice;
         }
-        parts.push(current.trim());
-      } else {
-        parts = line.split('\t').map(function(p){ return p.trim(); });
-      }
-      
-      if (parts.length < 15) continue;
-      
-      var imageUrl = parts[1].replace(/^"|"$/g, '').trim();
-      var productDesc = parts[3].replace(/^"|"$/g, '').trim();
-      var originPrice = parts[4].replace(/^"|"$/g, '').trim();
-      var discountPrice = parts[5].replace(/^"|"$/g, '').trim();
-      var discount = parts[6].replace(/^"|"$/g, '').trim();
-      var currency = parts[7].replace(/^"|"$/g, '').trim();
-      var promotionUrl = parts[14].replace(/^"|"$/g, '').trim();
-      var codeName = parts[15] ? parts[15].replace(/^"|"$/g, '').trim() : "";
+        
+        var discountText = "";
+        if (discount && discount !== "0" && discount !== "") {
+          discountText = "-" + discount + (discount.includes('%') ? '' : '%');
+        }
 
-      if (!imageUrl || !promotionUrl) continue;
-
-      var title = productDesc || "Product";
-      var price = "";
-      if (discountPrice && discountPrice !== "0" && discountPrice !== "") {
-        price = (currency ? currency + " " : "") + discountPrice;
-      } else {
-        price = (currency ? currency + " " : "") + originPrice;
+        products.push({ 
+          title: title, 
+          image: imageUrl, 
+          price: price, 
+          discount: discountText,
+          category: "Hot Deal", 
+          link: promotionUrl,
+          code: (codeName && codeName !== "null" && codeName !== "") ? codeName : ""
+        });
       }
-      
-      var discountText = "";
-      if (discount && discount !== "0" && discount !== "") {
-        discountText = "-" + discount + (discount.includes('%') ? '' : '%');
-      }
-
-      products.push({ 
-        title: title, 
-        image: imageUrl, 
-        price: price, 
-        discount: discountText,
-        category: "Hot Deal", 
-        link: promotionUrl,
-        code: codeName
-      });
+      return products;
+    } catch (e) {
+      console.error("XLSX Parse Error:", e);
+      return [];
     }
-    return products;
   }
 
   async function loadHotProducts() {
@@ -1251,8 +1236,9 @@
       try {
         var response = await fetch(HOT_FILES.hot_deals);
         if (!response.ok) throw new Error("HTTP " + response.status);
-        var text = await response.text();
-        hotProductsCache['hot_deals'] = parseHotData(text);
+        var arrayBuffer = await response.arrayBuffer();
+        hotProductsCache['hot_deals'] = parseHotData(arrayBuffer);
+        
         if (hotProductsCache['hot_deals'].length === 0) {
           sentinel.innerHTML = '<div style="color:var(--brand); text-align:center; padding:30px 20px; background:var(--card); border-radius:16px; border:1px dashed var(--brand); width:100%;"><div style="font-size:2rem; margin-bottom:10px;">⚠️</div><p style="font-weight:800; font-size:1.1rem; margin-bottom:8px;">No Products Found</p><p style="font-size:0.85rem; color:var(--text-dim); line-height:1.6;">Please check the file path and content.</p></div>';
           isLoadingHot = false;
@@ -1268,6 +1254,10 @@
     currentDisplayList = dailyShuffle(hotProductsCache['hot_deals']);
     hotDisplayIndex = 0;
     grid.innerHTML = "";
+    
+    // ÜRÜN LİSTESİNİN EN ÜSTÜNE CTA EKLEME
+    appendDownloadCTA(grid);
+    
     loadMoreHotProducts();
     setupHotObserver();
     isLoadingHot = false;
@@ -1285,6 +1275,7 @@
     if (hotDisplayIndex >= HOT_MAX_LIMIT || hotDisplayIndex >= currentDisplayList.length) {
       sentinel.style.display = "none";
       if (hotObserver) hotObserver.disconnect();
+      // Alt kısma da ekleyelim (zaten üstte var, ama 100 ürün sonrası tekrar görmek iyi olur)
       appendDownloadCTA(grid);
     } else {
       sentinel.style.display = "flex";
@@ -1299,7 +1290,7 @@
     card.rel = "noopener noreferrer";
     
     var badgeHtml = p.discount ? '<div class="product-badge discount-badge">' + p.discount + '</div>' : '';
-    var codeHtml = p.code && p.code !== "null" && p.code !== "" ? '<div class="product-code">🏷️ ' + p.code + '</div>' : '';
+    var codeHtml = p.code ? '<div class="product-code">🏷️ ' + p.code + '</div>' : '';
 
     card.innerHTML = '<div class="product-img-wrap">' +
       '<div class="product-img-loading"></div>' +
@@ -1355,6 +1346,9 @@
       isSearchMode = false;
       currentDisplayList = dailyShuffle(hotProductsCache['hot_deals']);
       hotDisplayIndex = 0;
+      
+      // Arama temizlenince tekrar en üste CTA koy
+      appendDownloadCTA(grid);
       loadMoreHotProducts();
       setupHotObserver();
       return;

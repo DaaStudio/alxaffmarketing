@@ -1,1 +1,1481 @@
-a
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>Affiliate Marketing</title>
+<style>
+  :root {
+    --bg: #0b1220; --bg2: #111a2e; --card: #131e35; --card2: #1a2742;
+    --text: #eef2f9; --text-dim: #8c9bb5; --brand: #ff6a00; --brand2: #ff8c42;
+    --brand-soft: rgba(255,106,0,0.12); --blue: #2b7fff; --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14); --shadow: rgba(0,0,0,0.5);
+    --header-bg: rgba(11,18,32,0.92); --modal-bg: #0f1a2e; --success: #16a34a; --radius: 16px;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fb; --bg2: #eaeef6; --card: #ffffff; --card2: #f2f5fa;
+    --text: #0d1a2e; --text-dim: #5b6b84; --brand: #e85d00; --brand2: #ff7a1a;
+    --brand-soft: rgba(232,93,0,0.10); --blue: #1a6dff; --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14); --shadow: rgba(0,0,0,0.10);
+    --header-bg: rgba(245,247,251,0.92); --modal-bg: #ffffff; --success: #15803d;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); transition: background .35s ease, color .35s ease;
+    overflow-x:hidden; min-height:100vh; padding-bottom: 84px;
+  }
+  .bg-layer {
+    position: fixed; inset:0; z-index:-1; overflow:hidden;
+    background: radial-gradient(1200px 600px at 110% -10%, rgba(255,106,0,0.18), transparent 60%),
+                radial-gradient(900px 500px at -10% 110%, rgba(43,127,255,0.16), transparent 60%),
+                linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+  }
+  .bg-layer .grid {
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 80%);
+    -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 80%); opacity:.6;
+  }
+  header {
+    position: sticky; top:0; z-index: 60; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: var(--header-bg); border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+  .brand-logo { height:38px; width:auto; max-width:120px; object-fit:contain; display:block; filter: drop-shadow(0 4px 12px rgba(255,106,0,0.35)); flex-shrink:0; }
+  .brand-title { font-size:.92rem; font-weight:800; letter-spacing:-0.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15; }
+  .brand-title b { color: var(--brand); }
+  .header-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+  .icon-btn {
+    width:40px; height:40px; border-radius:12px; border:1px solid var(--border); background: var(--card);
+    color: var(--text); font-size:1.05rem; display:grid; place-items:center; cursor:pointer;
+    transition: transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  .icon-btn:hover { background: var(--card2); border-color: var(--border-strong); }
+  .icon-btn:active { transform: scale(0.9); }
+
+  .page { display:none; }
+  .page.active { display:block; animation: pageIn .3s ease; }
+  @keyframes pageIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+  .hero { position: relative; padding: 30px 18px 22px; max-width: 1100px; margin: 0 auto; text-align:center; }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:7px; padding: 6px 13px; border-radius:999px;
+    background: var(--brand-soft); border:1px solid rgba(255,106,0,0.35);
+    color: var(--brand2); font-size:.72rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; margin-bottom: 14px;
+  }
+  .hero-badge .dot { width:7px; height:7px; border-radius:50%; background: var(--brand); box-shadow: 0 0 10px var(--brand); animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .hero h1 { font-size: clamp(1.55rem, 5vw, 2.5rem); font-weight: 900; letter-spacing:-0.035em; line-height:1.1; margin-bottom: 12px; }
+  .hero h1 .accent { background: linear-gradient(120deg, var(--brand), var(--brand2) 60%, #ffb26b); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { color: var(--text-dim); font-size:.92rem; max-width: 560px; margin: 0 auto; line-height:1.6; }
+
+  .quick-strip {
+    max-width: 1100px; margin: 6px auto 0; padding: 0 14px;
+    display:flex; gap:10px; overflow-x:auto;
+    scrollbar-width:none; -ms-overflow-style:none; padding-bottom: 4px;
+  }
+  .quick-strip::-webkit-scrollbar { display:none; }
+  .quick-chip {
+    flex-shrink:0; display:flex; align-items:center; gap:8px;
+    padding: 11px 16px; border-radius:999px;
+    background: var(--card); border:1px solid var(--border);
+    color: var(--text); text-decoration:none;
+    font-size:.82rem; font-weight:700; cursor:pointer;
+    transition: all .2s ease;
+  }
+  .quick-chip .qi { font-size:1rem; }
+  .quick-chip:hover, .quick-chip:active {
+    border-color: var(--brand); background: var(--brand-soft); color: var(--brand2); transform: translateY(-2px);
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 14px 40px; }
+  .sec-head { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin: 28px 4px 16px; }
+  .sec-title { display:flex; align-items:center; gap:10px; }
+  .sec-title .bar { width:5px; height:22px; border-radius:4px; background: linear-gradient(var(--brand), var(--brand2)); }
+  .sec-title h2 { font-size:1.12rem; font-weight:850; letter-spacing:-0.02em; }
+  .sec-count { font-size:.75rem; color: var(--text-dim); background: var(--card); border:1px solid var(--border); padding: 4px 10px; border-radius:999px; font-weight:700; }
+
+  .featured { display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 6px; }
+  @media(min-width:640px) { .featured { grid-template-columns: repeat(4, 1fr); } }
+  .feat-card {
+    display:flex; flex-direction:column; gap:9px; padding: 16px 14px; border-radius: 14px;
+    background: linear-gradient(145deg, var(--card), var(--card2)); border:1px solid var(--border);
+    text-decoration:none; color: var(--text); position:relative; overflow:hidden;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .feat-card::after {
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(120px 80px at 90% 0%, rgba(255,106,0,0.22), transparent 70%);
+    opacity:0; transition: opacity .25s ease; pointer-events:none;
+  }
+  .feat-card:hover { transform: translateY(-3px); border-color: rgba(255,106,0,0.55); box-shadow: 0 10px 26px var(--shadow); }
+  .feat-card:hover::after { opacity:1; }
+  .feat-card:active { transform: scale(0.98); }
+  .feat-icon {
+    width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:1.35rem;
+    background: var(--brand-soft); border:1px solid rgba(255,106,0,0.22);
+  }
+  .feat-name { font-size:.86rem; font-weight:800; line-height:1.25; }
+  .feat-go { font-size:.7rem; font-weight:800; color: var(--brand2); display:flex; align-items:center; gap:4px; text-transform:uppercase; letter-spacing:.05em; }
+
+  .cat-list { display:flex; flex-direction:column; gap: 9px; }
+  .cat-card {
+    display:flex; align-items:center; gap:12px; padding: 13px 14px; border-radius: 14px;
+    background: var(--card); border:1px solid var(--border); text-decoration:none; color: var(--text);
+    position:relative; min-width:0; transition: transform .16s ease, border-color .16s ease, background .2s ease, box-shadow .18s ease;
+  }
+  .cat-card:hover, .cat-card:active { transform: translateX(3px); border-color: var(--brand); background: var(--card2); box-shadow: 0 8px 20px var(--shadow); }
+  .cat-ico {
+    width:40px; height:40px; border-radius:11px; flex-shrink:0;
+    display:grid; place-items:center; font-size:1.2rem;
+    background: linear-gradient(135deg, rgba(255,106,0,0.18), rgba(43,127,255,0.14));
+    border:1px solid var(--border);
+  }
+  .cat-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .cat-name { font-size:.86rem; font-weight:750; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cat-go { font-size:.7rem; font-weight:800; color: var(--brand2); text-transform:uppercase; letter-spacing:.05em; }
+  .cat-share {
+    width:34px; height:34px; border-radius:9px; flex-shrink:0;
+    border:1px solid var(--border); background: transparent; color: var(--text-dim); font-size:.95rem;
+    display:grid; place-items:center; cursor:pointer; transition: all .18s ease;
+  }
+  .cat-share:hover { color: var(--brand2); border-color: var(--brand); background: var(--brand-soft); }
+  .cat-share:active { transform: scale(0.85); }
+
+  .promo-wrap { margin-top: 20px; display:flex; flex-direction:column; gap: 14px; }
+  .promo-empty {
+    text-align:center; padding: 56px 22px; background: var(--card); border:1px dashed var(--border-strong); border-radius: 20px;
+  }
+  .promo-empty .pe-icon { font-size: 3.4rem; margin-bottom: 14px; display:inline-block; animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+  .promo-empty h3 { font-size:1.12rem; margin-bottom:8px; }
+  .promo-empty p { color: var(--text-dim); font-size:.88rem; line-height:1.6; max-width: 400px; margin: 0 auto; }
+
+  .info-block { margin-bottom: 22px; }
+  .info-block:last-child { margin-bottom:0; }
+  .info-block-head {
+    display:flex; align-items:center; gap:9px; font-size:1.02rem; font-weight:800; margin-bottom: 12px;
+    padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  }
+  .info-card { background: var(--card); border:1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .info-card p { color: var(--text-dim); font-size:.9rem; line-height:1.7; margin-bottom: 10px; }
+  .info-card p:last-child { margin-bottom:0; }
+
+  .rate-card { text-align:center; }
+  .rate-card .sub { color: var(--text-dim); font-size:.87rem; margin-bottom: 16px; }
+  .stars { display:flex; justify-content:center; gap:10px; font-size:2.1rem; line-height:1; margin: 4px 0 18px; }
+  .stars .star {
+    cursor:pointer; color: var(--text-dim); opacity:.4;
+    transition: transform .15s ease, color .2s ease, opacity .2s ease; user-select:none;
+  }
+  .stars .star.hovered, .stars .star.lit { color: var(--brand); opacity:1; text-shadow: 0 0 18px rgba(255,106,0,0.6); }
+  .stars .star.hovered { transform: scale(1.18); }
+  .rate-btn {
+    display:inline-flex; align-items:center; gap:8px; padding: 12px 24px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); color:#fff; font-weight:800; font-size:.88rem;
+    border:none; cursor:pointer; box-shadow: 0 8px 24px rgba(255,106,0,0.35); transition: transform .15s ease;
+  }
+  .rate-btn:active { transform: scale(0.95); }
+
+  .contact-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .contact-left { display:flex; align-items:center; gap:11px; min-width:0; flex:1 1 160px; }
+  .contact-ico {
+    width:40px; height:40px; border-radius:11px; flex-shrink:0;
+    background: linear-gradient(135deg, var(--blue), #6366f1); display:grid; place-items:center; font-size:1.05rem;
+  }
+  .contact-mail { font-size:.86rem; font-weight:700; color: var(--text); text-decoration:none; word-break:break-all; }
+  .contact-mail:hover { color: var(--brand2); }
+  .copy-btn {
+    display:flex; align-items:center; gap:6px; padding: 9px 14px; border-radius:10px;
+    border:1px solid var(--border); background: var(--card2); color: var(--text); font-size:.77rem; font-weight:750;
+    cursor:pointer; transition: transform .15s ease, background .2s ease;
+  }
+  .copy-btn:active { transform: scale(0.93); }
+  .copy-btn.copied { background: var(--success); color:#fff; border-color: var(--success); }
+
+  .warn-card {
+    display:flex; gap:12px; align-items:flex-start; border:1px solid rgba(255,106,0,0.4);
+    background: var(--brand-soft); border-radius: 14px; padding: 16px;
+  }
+  .warn-ico { font-size:1.3rem; flex-shrink:0; animation: bob 2.6s ease-in-out infinite; }
+  .warn-card p { font-size:.87rem; line-height:1.6; }
+  .warn-card p b { color: var(--brand2); }
+
+  .legal-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .legal-btn {
+    flex:1; min-width:130px; padding: 14px; border-radius:12px; border:1px solid var(--border);
+    background: var(--card); color: var(--text); font-weight:750; font-size:.84rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px; transition: all .18s ease;
+  }
+  .legal-btn:hover { background: var(--card2); border-color: var(--brand); color: var(--brand2); }
+  .legal-btn:active { transform: scale(0.97); }
+
+  .hot-search-wrap { width:100%; margin-bottom: 18px; position: relative; }
+  .hot-search-input {
+    width:100%; padding: 13px 16px 13px 44px;
+    border-radius: 14px; border:1px solid var(--border);
+    background: var(--card); color: var(--text);
+    font-size: 0.92rem; font-weight: 600;
+    outline: none; transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .hot-search-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .hot-search-input::placeholder { color: var(--text-dim); font-weight: 500; }
+  .hot-search-icon {
+    position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+    font-size: 1.1rem; color: var(--text-dim); pointer-events: none;
+  }
+  .hot-search-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 8px; border: none;
+    background: var(--card2); color: var(--text-dim); cursor: pointer;
+    display: none; place-items: center; font-size: 0.9rem;
+  }
+  .hot-search-clear.visible { display: grid; }
+  .hot-search-clear:hover { color: var(--brand2); background: var(--brand-soft); }
+
+  .product-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media(min-width:768px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media(min-width:1024px) { .product-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .product-card {
+    background: var(--card); border:1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display:flex; flex-direction:column; text-decoration:none; color: var(--text);
+    transition: transform .18s ease, border-color .18s ease; position: relative;
+  }
+  .product-card:hover { transform: translateY(-3px); border-color: var(--brand); }
+  .product-img-wrap { position: relative; width: 100%; padding-top: 100%; background: var(--bg2); overflow: hidden; }
+  .product-img-loading {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--card2);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1; transition: opacity 0.3s ease;
+  }
+  .product-img-loading::after {
+    content: ""; width: 28px; height: 28px;
+    border: 3px solid var(--border-strong);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .product-img { 
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; 
+    transition: opacity 0.4s ease; opacity: 0; z-index: 2;
+  }
+  .product-img.loaded { opacity: 1; }
+  .product-card:hover .product-img { transform: scale(1.05); }
+  .product-badge {
+    position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    color: #fff; font-size: 0.65rem; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+    text-transform: capitalize; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    z-index: 3;
+  }
+  .product-badge.discount-badge { background: #ff3b30; color: #fff; }
+  .product-code { font-size: 0.75rem; color: var(--brand2); font-weight: 700; background: var(--brand-soft); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-top: 6px; }
+  
+  .product-info { padding: 12px; display:flex; flex-direction:column; gap: 6px; flex: 1; }
+  .product-title {
+    font-size: 0.82rem; font-weight: 600; line-height: 1.35; color: var(--text);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .product-price { font-size: 1rem; font-weight: 800; color: var(--brand2); margin-top: auto; }
+  .product-cta {
+    margin-top: 8px; width: 100%; padding: 8px; border-radius: 8px; border: none;
+    background: var(--brand-soft); color: var(--brand2); font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .product-cta:hover { background: var(--brand); color: #fff; }
+
+  .cta-download-card, .cta-no-result-card {
+    grid-column: 1 / -1; background: linear-gradient(135deg, var(--brand-soft), rgba(43,127,255,0.1));
+    border: 1px dashed var(--brand); border-radius: 16px; padding: 24px;
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    margin-top: 10px; animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .cta-download-card h3, .cta-no-result-card h3 { font-size: 1.1rem; font-weight: 800; color: var(--brand2); }
+  .cta-download-card p, .cta-no-result-card p { font-size: 0.9rem; color: var(--text-dim); max-width: 400px; line-height: 1.5; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff;
+    font-weight: 800; font-size: 0.95rem; text-decoration: none; box-shadow: 0 8px 24px rgba(255,106,0,0.35);
+    transition: transform 0.15s ease;
+  }
+  .cta-btn:active { transform: scale(0.95); }
+
+  .loading-sentinel { height: 60px; display: flex; align-items: center; justify-content: center; color: var(--text-dim); font-size: 0.9rem; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--brand); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .bottom-nav {
+    position: fixed; bottom:0; left:0; right:0; z-index: 55; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    background: var(--header-bg); border-top: 1px solid var(--border);
+    display:flex; justify-content:space-around; align-items:center; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .nav-btn {
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding: 6px 2px; background:none; border:none;
+    color: var(--text-dim); font-size:.62rem; font-weight:750; cursor:pointer; transition: color .2s ease, transform .15s ease;
+    position:relative; text-decoration:none;
+  }
+  .nav-btn .ni { font-size:1.2rem; line-height:1; }
+  .nav-btn.active { color: var(--brand2); }
+  .nav-btn.active::before {
+    content:""; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:24px; height:3px; border-radius:4px; background: linear-gradient(90deg, var(--brand), var(--brand2));
+  }
+  .nav-btn:active { transform: scale(0.92); }
+
+  .modal-ov {
+    position: fixed; inset:0; z-index: 100; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display:none; align-items:center; justify-content:center; padding: 14px;
+  }
+  .modal-ov.open { display:flex; }
+  .modal {
+    background: var(--modal-bg); border:1px solid var(--border); border-radius: 20px; max-width: 620px; width:100%;
+    max-height: 86vh; display:flex; flex-direction:column; box-shadow: 0 30px 80px rgba(0,0,0,0.55); animation: modalIn .28s ease;
+  }
+  @keyframes modalIn { from{transform:scale(0.94) translateY(16px); opacity:0;} to{transform:none; opacity:1;} }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; padding: 16px 18px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .modal-head h2 { font-size:1.05rem; }
+  .modal-close {
+    width:34px; height:34px; border-radius:10px; border:1px solid var(--border); background: var(--card);
+    color: var(--text); font-size:1rem; cursor:pointer; display:grid; place-items:center; flex-shrink:0;
+  }
+  .modal-close:active { transform: scale(0.9); }
+  .modal-body { padding: 18px; overflow-y:auto; font-size:.9rem; line-height:1.7; color: var(--text-dim); }
+  .modal-body h4 { color: var(--text); margin: 14px 0 6px; font-size:.92rem; }
+  .modal-body h4:first-child { margin-top:0; }
+  .modal-body p { margin-bottom: 10px; }
+  .modal-body ul { margin: 8px 0 12px 20px; }
+  .modal-body li { margin-bottom: 5px; }
+  .modal-body strong { color: var(--text); }
+
+  .settings-block { margin-bottom: 22px; }
+  .settings-block:last-child { margin-bottom:0; }
+  .settings-lbl { font-size:.76rem; font-weight:800; color: var(--text-dim); text-transform:uppercase; letter-spacing:.07em; margin-bottom: 10px; }
+  .theme-row { display:flex; align-items:center; justify-content:space-between; background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .theme-row span { font-size:.9rem; font-weight:750; }
+  .switch {
+    position:relative; width:54px; height:30px; background: var(--card2); border:1px solid var(--border);
+    border-radius:999px; cursor:pointer; transition: background .25s ease; flex-shrink:0;
+  }
+  .switch::after {
+    content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
+    background: var(--brand); transition: transform .25s cubic-bezier(.4,0,.2,1), background .25s ease;
+  }
+  .switch.on { background: var(--blue); }
+  .switch.on::after { transform: translateX(24px); background:#fff; }
+  .lang-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .lang-btn {
+    display:flex; align-items:center; gap:10px; padding: 12px 14px; border-radius:12px;
+    border:1px solid var(--border); background: var(--card); color: var(--text); font-size:.85rem; font-weight:650;
+    cursor:pointer; text-align:left; transition: all .18s ease;
+  }
+  .lang-btn:active { transform: scale(0.96); }
+  .lang-btn.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand2); font-weight:800; }
+  .lang-btn .flag { font-size:1.12rem; line-height:1; }
+
+  .toast {
+    position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--success); color:#fff; padding: 12px 22px; border-radius:12px;
+    font-size:.85rem; font-weight:750; box-shadow: 0 10px 30px rgba(22,163,74,0.4);
+    z-index: 200; opacity:0; transition: all .3s ease; pointer-events:none; max-width: 86vw; text-align:center; line-height:1.4;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity:1; }
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius:10px; }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"><div class="grid"></div></div>
+
+<header>
+  <div class="brand">
+    <img class="brand-logo" src="https://i.hizliresim.com/oc5c9aq9.png" alt="Daa Studio">
+    <div class="brand-title">Affiliate <b>Marketing</b></div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
+  </div>
+</header>
+
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span><span data-i18n="heroBadge">Global Marketplace</span></div>
+    <h1><span data-i18n="heroTitle1">Source Smarter,</span> <span class="accent" data-i18n="heroTitle2">Trade Global</span></h1>
+    <p data-i18n="heroSub">Discover verified suppliers and unbeatable wholesale deals across 40+ categories — powered by our affiliate links.</p>
+  </section>
+  <div class="quick-strip" id="quickStrip"></div>
+  <div class="container">
+    <div class="sec-head"><div class="sec-title"><span class="bar"></span><h2 data-i18n="featured">Featured</h2></div></div>
+    <div class="featured" id="featuredGrid"></div>
+    <div class="sec-head"><div class="sec-title"><span class="bar"></span><h2 data-i18n="allCategories">All Categories</h2></div><span class="sec-count" id="catCount"></span></div>
+    <div class="cat-list" id="catList"></div>
+  </div>
+</div>
+
+<div class="page" id="page-promo">
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span><span data-i18n="heroBadge">Global Marketplace</span></div>
+    <h1 data-i18n="promoTitle">Promo Codes</h1>
+    <p data-i18n="promoSub">Exclusive promo codes for Affiliate Marketing. Check back soon!</p>
+  </section>
+  <div class="container">
+    <div class="sec-head"><div class="sec-title"><span class="bar"></span><h2 data-i18n="promoActive">Active Promo Codes</h2></div></div>
+    <div class="promo-wrap" id="promoList"></div>
+  </div>
+</div>
+
+<div class="page" id="page-hot">
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span><span data-i18n="heroBadge">Global Marketplace</span></div>
+    <h1 data-i18n="hotTitle">Hot Products</h1>
+    <p data-i18n="hotSub">Discover top-selling and specially discounted products.</p>
+  </section>
+  <div class="container">
+    <div class="hot-search-wrap">
+      <span class="hot-search-icon">🔍</span>
+      <input type="text" class="hot-search-input" id="hotSearchInput" autocomplete="off">
+      <button class="hot-search-clear" id="hotSearchClear" type="button">✕</button>
+    </div>
+    <div class="product-grid" id="hot-product-grid"></div>
+    <div class="loading-sentinel" id="hot-sentinel">
+      <div class="spinner"></div> <span data-i18n="loading">Loading...</span>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-info">
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span><span data-i18n="heroBadge">Global Marketplace</span></div>
+    <h1 data-i18n="infoPageTitle">About & Info</h1>
+    <p data-i18n="infoPageSub">Learn more about the app and get in touch.</p>
+  </section>
+  <div class="container">
+    <div class="info-block">
+      <div class="info-block-head">📦 <span data-i18n="infoSectionTitle">App Purpose</span></div>
+      <div class="info-card">
+        <p data-i18n="infoText">This app gives you fast access to wholesale products and the latest B2B deals through affiliate links. Our goal is to simplify sourcing and bring the best supplier offers together in one place.</p>
+        <p data-i18n="infoShareText">Share campaigns with your partners and unlock savings together! The more people you share with, the more deals everyone can benefit from.</p>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-block-head">⭐ <span data-i18n="rateTitle">Rate the App</span></div>
+      <div class="info-card rate-card">
+        <p class="sub" data-i18n="rateSub">If you like our app, give us 5 stars on Google Play!</p>
+        <div class="stars" id="stars">
+          <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+        </div>
+        <button class="rate-btn" id="rateBtn" type="button"><span>▶</span> <span data-i18n="rateBtn">Rate on Google Play</span></button>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-block-head">✉️ <span data-i18n="contactTitle">Contact</span></div>
+      <div class="info-card">
+        <div class="contact-row">
+          <div class="contact-left">
+            <div class="contact-ico">✉️</div>
+            <a class="contact-mail" href="mailto:daastudio42@gmail.com">daastudio42@gmail.com</a>
+          </div>
+          <button class="copy-btn" id="copyBtn" type="button">📋 <span data-i18n="copy">Copy</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-block-head">⚠️ <span data-i18n="importantTitle">Important</span></div>
+      <div class="warn-card">
+        <div class="warn-ico">⚠️</div>
+        <p><b data-i18n="importantBold">Keep the app always up to date.</b> <span data-i18n="importantText">Deals and links are regularly updated. Make sure you are using the latest version.</span></p>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-block-head">📄 <span data-i18n="legalTitle">Legal</span></div>
+      <div class="legal-row">
+        <button class="legal-btn" type="button" data-modal="privacy">🔒 <span data-i18n="privacy">Privacy Policy</span></button>
+        <button class="legal-btn" type="button" data-modal="terms">📄 <span data-i18n="terms">Terms & Conditions</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" type="button" data-page="home"><span class="ni">🏠</span><span data-i18n="navHome">Home</span></button>
+  <button class="nav-btn" type="button" data-page="promo"><span class="ni">🎟️</span><span data-i18n="navPromo">Promo</span></button>
+  <button class="nav-btn" type="button" data-page="hot"><span class="ni">🔥</span><span data-i18n="navHot">Hot Products</span></button>
+  <button class="nav-btn" type="button" data-page="info"><span class="ni">ℹ️</span><span data-i18n="navInfo">Info</span></button>
+</nav>
+
+<div class="modal-ov" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="settingsTitle">Settings</h2>
+      <button class="modal-close" type="button" data-close="settings">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-block">
+        <div class="settings-lbl" data-i18n="appearance">Appearance</div>
+        <div class="theme-row">
+          <span data-i18n="darkMode">Dark Mode</span>
+          <div class="switch" id="themeSwitch"></div>
+        </div>
+      </div>
+      <div class="settings-block">
+        <div class="settings-lbl" data-i18n="appBehavior">App Behavior</div>
+        <div class="theme-row">
+          <span id="appModeLabel" data-i18n="openInMedia">Open in Media</span>
+          <div class="switch" id="appModeSwitch"></div>
+        </div>
+      </div>
+      <div class="settings-block">
+        <div class="settings-lbl" data-i18n="language">Language</div>
+        <div class="lang-grid" id="langGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="privacyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="privacy">Privacy Policy</h2>
+      <button class="modal-close" type="button" data-close="privacy">✕</button>
+    </div>
+    <div class="modal-body" id="privacyBody"></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="termsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="terms">Terms & Conditions</h2>
+      <button class="modal-close" type="button" data-close="terms">✕</button>
+    </div>
+    <div class="modal-body" id="termsBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PLAY_STORE_HOT_APP_LINK = "https://play.google.com/store/apps/details?id=com.DaaStudio.BudgetBuddyShop";
+  var HOT_FILES = {
+    hot_deals: 'hot_products/hot_deals.csv'
+  };
+  var hotProductsCache = {};
+  var currentDisplayList = [];
+  var hotDisplayIndex = 0;
+  var HOT_BATCH_SIZE = 20;
+  var HOT_MAX_LIMIT = 100;
+  var hotObserver = null;
+  var isSearchMode = false;
+  var isLoadingHot = false;
+
+  function getDailySeed() {
+    var d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+  function seededRandom(seed) {
+    var x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+  function dailyShuffle(array) {
+    var arr = array.slice();
+    var seed = getDailySeed();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(seededRandom(seed) * (i + 1));
+      seed += 1;
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  var CATEGORIES = [
+    { key: "mainHome", name: "Main Home", icon: "🏠", url: "https://s.click.aliexpress.com/e/_c4p98MdP", group: "main" },
+    { key: "superDeals", name: "Super Deals", icon: "⚡", url: "https://s.click.aliexpress.com/e/_c4epF8Tj", group: "main" },
+    { key: "bundleDeals", name: "Bundle Deals", icon: "📦", url: "https://s.click.aliexpress.com/e/_c3E4xLhT", group: "main" },
+    { key: "bestSellers", name: "Best Sellers", icon: "🏆", url: "https://s.click.aliexpress.com/e/_c3UH6q21", group: "main" },
+    { key: "business", name: "Business", icon: "💼", url: "https://s.click.aliexpress.com/e/_c3Iq1ulX", group: "main" },
+    { key: "freeGift", name: "Free Gift", icon: "🎁", url: "https://s.click.aliexpress.com/e/_c3NXlLPf", group: "main" },
+    { key: "plusDeals", name: "Plus Deals", icon: "⭐", url: "https://s.click.aliexpress.com/e/_DkXKv5r", group: "main" },
+    { key: "newDeals", name: "New Deals", icon: "🆕", url: "https://s.click.aliexpress.com/e/_DCD5y9j", group: "main" },
+    { key: "welcomeDeals", name: "Welcome Deals", icon: "👋", url: "https://s.click.aliexpress.com/e/_Deaa6c1", group: "main" },
+    { key: "choice", name: "Choice", icon: "💎", url: "https://s.click.aliexpress.com/e/_DmCWnvJ", group: "main" },
+    { key: "featuredBrands", name: "Featured Brands", icon: "🏷️", url: "https://s.click.aliexpress.com/e/_Dlz6i81", group: "main" },
+    { key: "weeklyDeals", name: "Weekly Deals", icon: "📅", url: "https://s.click.aliexpress.com/e/_DEeCs97", group: "main" },
+    
+    { key: "appliances", name: "Appliances", icon: "🔌", url: "https://s.click.aliexpress.com/e/_c3HWGrmH", group: "all" },
+    { key: "artsCrafts", name: "Arts, Crafts & Sewing", icon: "🎨", url: "https://s.click.aliexpress.com/e/_c4VyGaPx", group: "all" },
+    { key: "automotive", name: "Automotive", icon: "🚗", url: "https://s.click.aliexpress.com/e/_c2xduisl", group: "all" },
+    { key: "babyMaternity", name: "Baby & Maternity", icon: "👶", url: "https://s.click.aliexpress.com/e/_c4SILe5n", group: "all" },
+    { key: "bagsLuggage", name: "Bags & Luggage", icon: "👜", url: "https://s.click.aliexpress.com/e/_c2xGRWsH", group: "all" },
+    { key: "beautyHealth", name: "Beauty & Health", icon: "💄", url: "https://s.click.aliexpress.com/e/_c4tWcb4p", group: "all" },
+    { key: "booksMedia", name: "Books & Media", icon: "📚", url: "https://s.click.aliexpress.com/e/_c4cO1IQp", group: "all" },
+    { key: "businessScience", name: "Business, Industry & Science", icon: "🏭", url: "https://s.click.aliexpress.com/e/_c36ZHsmt", group: "all" },
+    { key: "cellPhones", name: "Cell Phones & Accessories", icon: "📱", url: "https://s.click.aliexpress.com/e/_c4PTGJw9", group: "all" },
+    { key: "electronics", name: "Electronics", icon: "💻", url: "https://s.click.aliexpress.com/e/_c40wGO3b", group: "all" },
+    { key: "furniture", name: "Furniture", icon: "🛋️", url: "https://s.click.aliexpress.com/e/_c3w8J6F7", group: "all" },
+    { key: "hairWigs", name: "Hair Extensions & Wigs", icon: "💇", url: "https://s.click.aliexpress.com/e/_c4WVJcTT", group: "all" },
+    { key: "homeLiving", name: "Home & Living", icon: "🏡", url: "https://s.click.aliexpress.com/e/_c4bvR0dX", group: "all" },
+    { key: "jewelry", name: "Jewelry & Accessories", icon: "💍", url: "https://s.click.aliexpress.com/e/_c3LKSW9X", group: "all" },
+    { key: "mensClothing", name: "Men's Clothing", icon: "👔", url: "https://s.click.aliexpress.com/e/_c3fQzMLb", group: "all" },
+    { key: "motorcycles", name: "Motorcycles & Powersports", icon: "🏍️", url: "https://s.click.aliexpress.com/e/_c2vDbsih", group: "all" },
+    { key: "novelty", name: "Novelty & Special Use", icon: "🎭", url: "https://s.click.aliexpress.com/e/_c3E8HbGD", group: "all" },
+    { key: "officeSchool", name: "Office & School Supplies", icon: "✏️", url: "https://s.click.aliexpress.com/e/_c4DnbysN", group: "all" },
+    { key: "petSupplies", name: "Pet Supplies", icon: "🐾", url: "https://s.click.aliexpress.com/e/_c3kuAKqv", group: "all" },
+    { key: "shoes", name: "Shoes", icon: "👟", url: "https://s.click.aliexpress.com/e/_c3Q89bZj", group: "all" },
+    { key: "sportsOutdoors", name: "Sports & Outdoors", icon: "⚽", url: "https://s.click.aliexpress.com/e/_c3mEPPAz", group: "all" },
+    { key: "toolsHome", name: "Tools & Home Improvement", icon: "🛠️", url: "https://s.click.aliexpress.com/e/_c3sqVkKp", group: "all" },
+    { key: "toysGames", name: "Toys & Games", icon: "🧸", url: "https://s.click.aliexpress.com/e/_c3LJ90C9", group: "all" },
+    { key: "womensClothing", name: "Women's Clothing", icon: "👗", url: "https://s.click.aliexpress.com/e/_c3G5ZEhB", group: "all" }
+  ];
+
+  var PLAY_URL = "https://play.google.com/store/apps/details?id=com.DaaStudio.AlibabaAffiliate";
+
+  var LANGS = [
+    { code: "en", label: "English", flag: "🇬🇧" },
+    { code: "tr", label: "Türkçe", flag: "🇹🇷" },
+    { code: "es", label: "Español", flag: "🇪🇸" },
+    { code: "de", label: "Deutsch", flag: "🇩🇪" },
+    { code: "fr", label: "Français", flag: "🇫🇷" },
+    { code: "it", label: "Italiano", flag: "🇮🇹" },
+    { code: "pt", label: "Português", flag: "🇵🇹" },
+    { code: "ja", label: "日本語", flag: "🇯🇵" },
+    { code: "ko", label: "한국어", flag: "🇰🇷" },
+    { code: "zh", label: "中文", flag: "🇨🇳" }
+  ];
+
+  var I18N = {
+    en: {
+      heroBadge: "Global Marketplace", heroTitle1: "Source Smarter,", heroTitle2: "Trade Global",
+      heroSub: "Discover verified suppliers and unbeatable wholesale deals across 40+ categories — powered by our affiliate links.",
+      featured: "Featured", allCategories: "All Categories",
+      navHome: "Home", navPromo: "Promo", navHot: "Hot Products", navInfo: "Info",
+      promoTitle: "Promo Codes", promoSub: "Exclusive promo codes for Affiliate Marketing. Check back soon!",
+      promoActive: "Active Promo Codes",
+      promoEmptyTitle: "Coming Soon", promoEmptyText: "Promo codes will be shared soon. Stay tuned!",
+      infoPageTitle: "About & Info", infoPageSub: "Learn more about the app and get in touch.",
+      infoSectionTitle: "App Purpose",
+      infoText: "This app gives you fast access to wholesale products and the latest B2B deals through affiliate links. Our goal is to simplify sourcing and bring the best supplier offers together in one place.",
+      infoShareText: "Share campaigns with your partners and unlock savings together! The more people you share with, the more deals everyone can benefit from.",
+      rateTitle: "Rate the App", rateSub: "If you like our app, give us 5 stars on Google Play!", rateBtn: "Rate on Google Play",
+      contactTitle: "Contact", copy: "Copy",
+      importantTitle: "Important", importantBold: "Keep the app always up to date.",
+      importantText: "Deals and links are regularly updated. Make sure you are using the latest version.",
+      legalTitle: "Legal", privacy: "Privacy Policy", terms: "Terms & Conditions",
+      settingsTitle: "Settings", appearance: "Appearance", darkMode: "Dark Mode", language: "Language",
+      appBehavior: "App Behavior", openInMedia: "Open in Media", openInApp: "Open in App",
+      copied: "Copied!", shareCopied: "Link copied! You can share it with your friends.",
+      promoCopy: "Copy Code", explore: "Explore", items: "items", loading: "Loading...",
+      hotTitle: "Hot Products", hotSub: "Discover top-selling and specially discounted products.",
+      hotDownloadTitle: "Download Productora App for More Products!",
+      hotDownloadDesc: "You've seen 100 special deals in this category. Download our Productora mobile app from Google Play for thousands of extra products, instant notifications, and more discounts.",
+      hotDownloadBtn: "Download on Google Play",
+      hotSearchPlaceholder: "Search by product name, category...",
+      hotNoResultTitle: "No Products Found",
+      hotNoResultDesc: "We couldn't find any products matching your search. Download the Productora mobile app to explore thousands more products and exclusive deals!",
+      hotNoResultBtn: "Browse More in Productora App",
+      cat_mainHome: "Main Home", cat_superDeals: "Super Deals", cat_bundleDeals: "Bundle Deals", cat_bestSellers: "Best Sellers", cat_business: "Business", cat_freeGift: "Free Gift", cat_plusDeals: "Plus Deals", cat_newDeals: "New Deals", cat_welcomeDeals: "Welcome Deals", cat_choice: "Choice", cat_featuredBrands: "Featured Brands", cat_weeklyDeals: "Weekly Deals",
+      cat_appliances: "Appliances", cat_artsCrafts: "Arts, Crafts & Sewing", cat_automotive: "Automotive", cat_babyMaternity: "Baby & Maternity", cat_bagsLuggage: "Bags & Luggage", cat_beautyHealth: "Beauty & Health", cat_booksMedia: "Books & Media", cat_businessScience: "Business, Industry & Science", cat_cellPhones: "Cell Phones & Accessories", cat_electronics: "Electronics", cat_furniture: "Furniture", cat_hairWigs: "Hair Extensions & Wigs", cat_homeLiving: "Home & Living", cat_jewelry: "Jewelry & Accessories", cat_mensClothing: "Men's Clothing", cat_motorcycles: "Motorcycles & Powersports", cat_novelty: "Novelty & Special Use", cat_officeSchool: "Office & School Supplies", cat_petSupplies: "Pet Supplies", cat_shoes: "Shoes", cat_sportsOutdoors: "Sports & Outdoors", cat_toolsHome: "Tools & Home Improvement", cat_toysGames: "Toys & Games", cat_womensClothing: "Women's Clothing"
+    },
+    tr: {
+      heroBadge: "Küresel Pazar Yeri", heroTitle1: "Daha Akıllı Tedarik,", heroTitle2: "Küresel Ticaret",
+      heroSub: "40'tan fazla kategoride onaylı tedarikçileri ve kaçırılmayacak toptan fırsatları keşfedin — affiliate linklerimizle.",
+      featured: "Öne Çıkanlar", allCategories: "Tüm Kategoriler",
+      navHome: "Ana Sayfa", navPromo: "Promosyon", navHot: "Sıcak Ürünler", navInfo: "Bilgi",
+      promoTitle: "Promosyon Kodları", promoSub: "Affiliate Marketing için özel promosyon kodları. Yakında tekrar kontrol edin!",
+      promoActive: "Aktif Promosyon Kodları",
+      promoEmptyTitle: "Yakında", promoEmptyText: "Promosyon kodları yakında paylaşılacaktır. Takipte kalın!",
+      infoPageTitle: "Hakkında & Bilgi", infoPageSub: "Uygulama hakkında daha fazla bilgi edinin ve bizimle iletişime geçin.",
+      infoSectionTitle: "Uygulama Amacı",
+      infoText: "Bu uygulama, toptan ürünlere hızlı erişim sağlamak ve en güncel B2B fırsatlarını affiliate linkler aracılığıyla sunmak için geliştirilmiştir. Amacımız tedarik sürecini kolaylaştırmak ve en iyi tedarikçi tekliflerini tek bir yerde toplamaktır.",
+      infoShareText: "Kampanyaları iş ortaklarınızla paylaşın ve birlikte tasarruf edin! Ne kadar çok kişiyle paylaşırsanız, o kadar çok kişi fırsatlardan yararlanır.",
+      rateTitle: "Uygulamaya Oy Ver", rateSub: "Uygulamamızı beğendiyseniz Google Play'de 5 yıldız verin!", rateBtn: "Google Play'de Oyla",
+      contactTitle: "İletişim", copy: "Kopyala",
+      importantTitle: "Önemli", importantBold: "Uygulamayı sürekli güncel tutunuz.",
+      importantText: "Fırsatlar ve linkler düzenli olarak güncellenmektedir. En son sürümü kullandığınızdan emin olun.",
+      legalTitle: "Yasal", privacy: "Gizlilik Politikası", terms: "Kullanım Şartları",
+      settingsTitle: "Ayarlar", appearance: "Görünüm", darkMode: "Karanlık Mod", language: "Dil",
+      appBehavior: "Uygulama Davranışı", openInMedia: "Medya Oynatıcıda Aç", openInApp: "Uygulamada Aç",
+      copied: "Kopyalandı!", shareCopied: "Link kopyalandı! Arkadaşlarınızla paylaşabilirsiniz.",
+      promoCopy: "Kodu Kopyala", explore: "Keşfet", items: "ürün", loading: "Yükleniyor...",
+      hotTitle: "Sıcak Fırsatlar", hotSub: "En çok satan ve özel indirimli ürünleri keşfedin.",
+      hotDownloadTitle: "Daha Fazla Ürün İçin Productora Uygulamamızı İndirin!",
+      hotDownloadDesc: "Bu kategorideki 100 özel fırsatı gördünüz. Binlerce ek ürün, anlık bildirimler ve daha fazla indirim için Productora mobil uygulamamızı Google Play'den indirin.",
+      hotDownloadBtn: "Google Play'den İndir",
+      hotSearchPlaceholder: "Ürün adı, kategori ile ara...",
+      hotNoResultTitle: "Ürün Bulunamadı",
+      hotNoResultDesc: "Aramanıza uygun ürün bulamadık. Binlerce ürün ve özel fırsatları keşfetmek için Productora mobil uygulamamızı indirin!",
+      hotNoResultBtn: "Productora Uygulamasında Daha Fazla Ürüne Göz At",
+      cat_mainHome: "Ana Sayfa", cat_superDeals: "Süper Fırsatlar", cat_bundleDeals: "Paket Fırsatlar", cat_bestSellers: "En Çok Satanlar", cat_business: "İş Dünyası", cat_freeGift: "Ücretsiz Hediye", cat_plusDeals: "Plus Fırsatlar", cat_newDeals: "Yeni Fırsatlar", cat_welcomeDeals: "Hoş Geldin Fırsatları", cat_choice: "Seçkin Ürünler", cat_featuredBrands: "Öne Çıkan Markalar", cat_weeklyDeals: "Haftalık Fırsatlar",
+      cat_appliances: "Ev Aletleri", cat_artsCrafts: "Sanat, El İşi ve Dikiş", cat_automotive: "Otomotiv", cat_babyMaternity: "Bebek ve Hamile", cat_bagsLuggage: "Çanta ve Bavul", cat_beautyHealth: "Güzellik ve Sağlık", cat_booksMedia: "Kitap ve Medya", cat_businessScience: "İş, Endüstri ve Bilim", cat_cellPhones: "Cep Telefonu ve Aksesuar", cat_electronics: "Elektronik", cat_furniture: "Mobilya", cat_hairWigs: "Saç Ekstansiyon ve Peruk", cat_homeLiving: "Ev ve Yaşam", cat_jewelry: "Takı ve Aksesuar", cat_mensClothing: "Erkek Giyim", cat_motorcycles: "Motosiklet ve Güç Sporları", cat_novelty: "Sürpriz ve Özel Kullanım", cat_officeSchool: "Ofis ve Okul Malzemeleri", cat_petSupplies: "Evcil Hayvan Ürünleri", cat_shoes: "Ayakkabı", cat_sportsOutdoors: "Spor ve Açık Hava", cat_toolsHome: "Alet ve Ev Geliştirme", cat_toysGames: "Oyuncak ve Oyun", cat_womensClothing: "Kadın Giyim"
+    },
+    es: {
+      heroBadge: "Mercado Global", heroTitle1: "Abastece Mejor,", heroTitle2: "Comercia Global",
+      heroSub: "Descubre proveedores verificados y ofertas mayoristas en más de 40 categorías — con nuestros enlaces de afiliado.",
+      featured: "Destacados", allCategories: "Todas las Categorías",
+      navHome: "Inicio", navPromo: "Promo", navHot: "Productos Calientes", navInfo: "Info",
+      promoTitle: "Códigos Promocionales", promoSub: "Códigos promo exclusivos para Affiliate Marketing. ¡Vuelve pronto!",
+      promoActive: "Códigos Promo Activos",
+      promoEmptyTitle: "Próximamente", promoEmptyText: "Los códigos promocionales se compartirán pronto. ¡Mantente atento!",
+      infoPageTitle: "Acerca & Info", infoPageSub: "Conoce más sobre la app y ponte en contacto.",
+      infoSectionTitle: "Propósito de la App",
+      infoText: "Esta app te da acceso rápido a productos mayoristas y a las mejores ofertas B2B mediante enlaces de afiliado. Nuestro objetivo es simplificar el abastecimiento y reunir las mejores ofertas de proveedores en un solo lugar.",
+      infoShareText: "¡Comparte las campañas con tus socios y ahorren juntos! Cuantas más personas compartas, más gente podrá beneficiarse.",
+      rateTitle: "Valora la App", rateSub: "Si te gusta nuestra app, ¡danos 5 estrellas en Google Play!", rateBtn: "Valorar en Google Play",
+      contactTitle: "Contacto", copy: "Copiar",
+      importantTitle: "Importante", importantBold: "Mantén la app siempre actualizada.",
+      importantText: "Las ofertas y enlaces se actualizan regularmente. Asegúrate de usar la última versión.",
+      legalTitle: "Legal", privacy: "Política de Privacidad", terms: "Términos y Condiciones",
+      settingsTitle: "Ajustes", appearance: "Apariencia", darkMode: "Modo Oscuro", language: "Idioma",
+      appBehavior: "Comportamiento de la App", openInMedia: "Abrir en Media", openInApp: "Abrir en App",
+      copied: "¡Copiado!", shareCopied: "¡Enlace copiado! Puedes compartirlo con tus amigos.",
+      promoCopy: "Copiar Código", explore: "Explorar", items: "artículos", loading: "Cargando...",
+      hotTitle: "Productos Destacados", hotSub: "Descubre productos más vendidos y con descuentos especiales.",
+      hotDownloadTitle: "¡Descarga la App Productora para Más Productos!",
+      hotDownloadDesc: "Has visto 100 ofertas especiales en esta categoría. Descarga nuestra aplicación móvil Productora desde Google Play para miles de productos adicionales, notificaciones instantáneas y más descuentos.",
+      hotDownloadBtn: "Descargar en Google Play",
+      hotSearchPlaceholder: "Buscar por nombre de producto, categoría...",
+      hotNoResultTitle: "No Se Encontraron Productos",
+      hotNoResultDesc: "No pudimos encontrar productos que coincidan con tu búsqueda. ¡Descarga la app móvil Productora para explorar miles de productos más y ofertas exclusivas!",
+      hotNoResultBtn: "Explorar Más en la App Productora",
+      cat_mainHome: "Inicio", cat_superDeals: "Súper Ofertas", cat_bundleDeals: "Ofertas en Paquete", cat_bestSellers: "Más Vendidos", cat_business: "Negocios", cat_freeGift: "Regalo Gratis", cat_plusDeals: "Ofertas Plus", cat_newDeals: "Nuevas Ofertas", cat_welcomeDeals: "Ofertas de Bienvenida", cat_choice: "Elección", cat_featuredBrands: "Marcas Destacadas", cat_weeklyDeals: "Ofertas Semanales",
+      cat_appliances: "Electrodomésticos", cat_artsCrafts: "Arte, Manualidades y Costura", cat_automotive: "Automotriz", cat_babyMaternity: "Bebé y Maternidad", cat_bagsLuggage: "Bolsas y Equipaje", cat_beautyHealth: "Belleza y Salud", cat_booksMedia: "Libros y Medios", cat_businessScience: "Negocios, Industria y Ciencia", cat_cellPhones: "Teléfonos Celulares y Accesorios", cat_electronics: "Electrónica", cat_furniture: "Muebles", cat_hairWigs: "Extensiones de Cabello y Pelucas", cat_homeLiving: "Hogar y Vida", cat_jewelry: "Joyas y Accesorios", cat_mensClothing: "Ropa de Hombre", cat_motorcycles: "Motocicletas y Deportes de Potencia", cat_novelty: "Novedades y Uso Especial", cat_officeSchool: "Oficina y Escuela", cat_petSupplies: "Suministros para Mascotas", cat_shoes: "Zapatos", cat_sportsOutdoors: "Deportes y Aire Libre", cat_toolsHome: "Herramientas y Mejoras del Hogar", cat_toysGames: "Juguetes y Juegos", cat_womensClothing: "Ropa de Mujer"
+    },
+    de: {
+      heroBadge: "Globaler Marktplatz", heroTitle1: "Smarter Beschaffen,", heroTitle2: "Global Handeln",
+      heroSub: "Entdecke verifizierte Lieferanten und unschlagbare Großhandelsangebote in über 40 Kategorien — mit unseren Affiliate-Links.",
+      featured: "Empfohlen", allCategories: "Alle Kategorien",
+      navHome: "Start", navPromo: "Promo", navHot: "Top-Produkte", navInfo: "Info",
+      promoTitle: "Promo-Codes", promoSub: "Exklusive Promo-Codes für Affiliate Marketing. Schau bald wieder vorbei!",
+      promoActive: "Aktive Promo-Codes",
+      promoEmptyTitle: "Demnächst", promoEmptyText: "Promo-Codes werden bald geteilt. Bleib dran!",
+      infoPageTitle: "Über & Info", infoPageSub: "Erfahre mehr über die App und kontaktiere uns.",
+      infoSectionTitle: "Zweck der App",
+      infoText: "Diese App bietet schnellen Zugriff auf Großhandelsprodukte und die neuesten B2B-Angebote über Affiliate-Links. Unser Ziel ist es, die Beschaffung zu vereinfachen und die besten Lieferantenangebote an einem Ort zu bündeln.",
+      infoShareText: "Teile Kampagnen mit deinen Partnern und spart gemeinsam! Je mehr Menschen du teilst, desto mehr können profitieren.",
+      rateTitle: "App Bewerten", rateSub: "Wenn dir unsere App gefällt, gib uns 5 Sterne auf Google Play!", rateBtn: "Auf Google Play Bewerten",
+      contactTitle: "Kontakt", copy: "Kopieren",
+      importantTitle: "Wichtig", importantBold: "Halte die App immer aktuell.",
+      importantText: "Angebote und Links werden regelmäßig aktualisiert. Stelle sicher, dass du die neueste Version verwendest.",
+      legalTitle: "Rechtliches", privacy: "Datenschutzrichtlinie", terms: "AGB",
+      settingsTitle: "Einstellungen", appearance: "Erscheinungsbild", darkMode: "Dunkelmodus", language: "Sprache",
+      appBehavior: "App-Verhalten", openInMedia: "In Media öffnen", openInApp: "In App öffnen",
+      copied: "Kopiert!", shareCopied: "Link kopiert! Du kannst ihn mit deinen Freunden teilen.",
+      promoCopy: "Code Kopieren", explore: "Entdecken", items: "Artikel", loading: "Laden...",
+      hotTitle: "Top-Produkte", hotSub: "Entdecke Bestseller und speziell reduzierte Produkte.",
+      hotDownloadTitle: "Lade die Productora App für Mehr Produkte!",
+      hotDownloadDesc: "Du hast 100 Sonderangebote in dieser Kategorie gesehen. Lade unsere Productora Mobile App von Google Play für tausende weitere Produkte, sofortige Benachrichtigungen und mehr Rabatte.",
+      hotDownloadBtn: "Bei Google Play herunterladen",
+      hotSearchPlaceholder: "Nach Produktname, Kategorie suchen...",
+      hotNoResultTitle: "Keine Produkte Gefunden",
+      hotNoResultDesc: "Wir konnten keine Produkte finden, die deiner Suche entsprechen. Lade die Productora Mobile App herunter, um tausende weitere Produkte und exklusive Angebote zu entdecken!",
+      hotNoResultBtn: "Mehr in der Productora App Entdecken",
+      cat_mainHome: "Startseite", cat_superDeals: "Super-Angebote", cat_bundleDeals: "Paketangebote", cat_bestSellers: "Bestseller", cat_business: "Business", cat_freeGift: "Kostenloses Geschenk", cat_plusDeals: "Plus-Angebote", cat_newDeals: "Neue Angebote", cat_welcomeDeals: "Willkommensangebote", cat_choice: "Auswahl", cat_featuredBrands: "Empfohlene Marken", cat_weeklyDeals: "Wochenangebote",
+      cat_appliances: "Haushaltsgeräte", cat_artsCrafts: "Kunst, Handwerk & Nähen", cat_automotive: "Automobil", cat_babyMaternity: "Baby & Schwangerschaft", cat_bagsLuggage: "Taschen & Gepäck", cat_beautyHealth: "Schönheit & Gesundheit", cat_booksMedia: "Bücher & Medien", cat_businessScience: "Business, Industrie & Wissenschaft", cat_cellPhones: "Handys & Zubehör", cat_electronics: "Elektronik", cat_furniture: "Möbel", cat_hairWigs: "Haarverlängerungen & Perücken", cat_homeLiving: "Haus & Leben", cat_jewelry: "Schmuck & Accessoires", cat_mensClothing: "Herrenbekleidung", cat_motorcycles: "Motorräder & Motorsport", cat_novelty: "Neuheiten & Spezialanwendungen", cat_officeSchool: "Büro & Schule", cat_petSupplies: "Haustierbedarf", cat_shoes: "Schuhe", cat_sportsOutdoors: "Sport & Outdoor", cat_toolsHome: "Werkzeuge & Heimwerken", cat_toysGames: "Spielzeug & Spiele", cat_womensClothing: "Damenbekleidung"
+    },
+    fr: {
+      heroBadge: "Marché Mondial", heroTitle1: "Sourcez Mieux,", heroTitle2: "Commercez Global",
+      heroSub: "Découvrez des fournisseurs vérifiés et des offres de gros imbattables dans plus de 40 catégories — avec nos liens d'affiliation.",
+      featured: "En Vedette", allCategories: "Toutes les Catégories",
+      navHome: "Accueil", navPromo: "Promo", navHot: "Produits Phares", navInfo: "Info",
+      promoTitle: "Codes Promotionnels", promoSub: "Codes promo exclusifs pour Affiliate Marketing. Revenez bientôt !",
+      promoActive: "Codes Promo Actifs",
+      promoEmptyTitle: "Bientôt", promoEmptyText: "Les codes promo seront partagés bientôt. Restez à l'écoute !",
+      infoPageTitle: "À Propos & Info", infoPageSub: "En savoir plus sur l'app et nous contacter.",
+      infoSectionTitle: "Objectif de l'App",
+      infoText: "Cette application vous donne un accès rapide aux produits de gros et aux meilleures offres B2B via des liens d'affiliation. Notre objectif est de simplifier l'approvisionnement et de regrouper les meilleures offres de fournisseurs en un seul endroit.",
+      infoShareText: "Partagez les campagnes avec vos partenaires et économisez ensemble ! Plus vous partagez avec de personnes, plus de gens peuvent en bénéficier.",
+      rateTitle: "Noter l'App", rateSub: "Si vous aimez notre app, donnez-nous 5 étoiles sur Google Play !", rateBtn: "Noter sur Google Play",
+      contactTitle: "Contact", copy: "Copier",
+      importantTitle: "Important", importantBold: "Gardez l'app toujours à jour.",
+      importantText: "Les offres et les liens sont régulièrement mis à jour. Assurez-vous d'utiliser la dernière version.",
+      legalTitle: "Mentions Légales", privacy: "Politique de Confidentialité", terms: "Conditions d'Utilisation",
+      settingsTitle: "Paramètres", appearance: "Apparence", darkMode: "Mode Sombre", language: "Langue",
+      appBehavior: "Comportement de l'App", openInMedia: "Ouvrir dans Média", openInApp: "Ouvrir dans l'App",
+      copied: "Copié !", shareCopied: "Lien copié ! Vous pouvez le partager avec vos amis.",
+      promoCopy: "Copier le Code", explore: "Explorer", items: "articles", loading: "Chargement...",
+      hotTitle: "Produits Phares", hotSub: "Découvrez les meilleures ventes et les produits en promotion spéciale.",
+      hotDownloadTitle: "Téléchargez l'App Productora pour Plus de Produits !",
+      hotDownloadDesc: "Vous avez vu 100 offres spéciales dans cette catégorie. Téléchargez notre application mobile Productora sur Google Play pour des milliers de produits supplémentaires, des notifications instantanées et plus de réductions.",
+      hotDownloadBtn: "Télécharger sur Google Play",
+      hotSearchPlaceholder: "Rechercher par nom de produit, catégorie...",
+      hotNoResultTitle: "Aucun Produit Trouvé",
+      hotNoResultDesc: "Nous n'avons trouvé aucun produit correspondant à votre recherche. Téléchargez l'application mobile Productora pour découvrir des milliers de produits supplémentaires et des offres exclusives !",
+      hotNoResultBtn: "Parcourir Plus dans l'App Productora",
+      cat_mainHome: "Accueil", cat_superDeals: "Super Offres", cat_bundleDeals: "Offres Groupées", cat_bestSellers: "Meilleures Ventes", cat_business: "Entreprise", cat_freeGift: "Cadeau Gratuit", cat_plusDeals: "Offres Plus", cat_newDeals: "Nouvelles Offres", cat_welcomeDeals: "Offres de Bienvenue", cat_choice: "Choix", cat_featuredBrands: "Marques en Vedette", cat_weeklyDeals: "Offres Hebdomadaires",
+      cat_appliances: "Électroménager", cat_artsCrafts: "Art, Bricolage & Couture", cat_automotive: "Automobile", cat_babyMaternity: "Bébé & Maternité", cat_bagsLuggage: "Sacs & Bagages", cat_beautyHealth: "Beauté & Santé", cat_booksMedia: "Livres & Médias", cat_businessScience: "Entreprise, Industrie & Science", cat_cellPhones: "Téléphones & Accessoires", cat_electronics: "Électronique", cat_furniture: "Meubles", cat_hairWigs: "Extensions & Perruques", cat_homeLiving: "Maison & Vie", cat_jewelry: "Bijoux & Accessoires", cat_mensClothing: "Vêtements Homme", cat_motorcycles: "Motos & Sports Mécaniques", cat_novelty: "Nouveautés & Usage Spécial", cat_officeSchool: "Bureau & École", cat_petSupplies: "Fournitures pour Animaux", cat_shoes: "Chaussures", cat_sportsOutdoors: "Sports & Plein Air", cat_toolsHome: "Outils & Amélioration de l'Habitat", cat_toysGames: "Jouets & Jeux", cat_womensClothing: "Vêtements Femme"
+    },
+    it: {
+      heroBadge: "Marketplace Globale", heroTitle1: "Approvvigiona Meglio,", heroTitle2: "Commercia Globale",
+      heroSub: "Scopri fornitori verificati e offerte all'ingrosso imbattibili in oltre 40 categorie — con i nostri link di affiliazione.",
+      featured: "In Evidenza", allCategories: "Tutte le Categorie",
+      navHome: "Home", navPromo: "Promo", navHot: "Prodotti Caldi", navInfo: "Info",
+      promoTitle: "Codici Promozionali", promoSub: "Codici promo esclusivi per Affiliate Marketing. Torna presto!",
+      promoActive: "Codici Promo Attivi",
+      promoEmptyTitle: "Presto", promoEmptyText: "I codici promo saranno condivisi presto. Resta sintonizzato!",
+      infoPageTitle: "Informazioni & Info", infoPageSub: "Scopri di più sull'app e contattaci.",
+      infoSectionTitle: "Scopo dell'App",
+      infoText: "Questa app offre un accesso rapido ai prodotti all'ingrosso e alle migliori offerte B2B tramite link di affiliazione. Il nostro obiettivo è semplificare l'approvvigionamento e riunire le migliori offerte dei fornitori in un unico posto.",
+      infoShareText: "Condividi le campagne con i tuoi partner e risparmiate insieme! Più persone condividi, più persone possono beneficiare.",
+      rateTitle: "Valuta l'App", rateSub: "Se ti piace la nostra app, dacci 5 stelle su Google Play!", rateBtn: "Valuta su Google Play",
+      contactTitle: "Contatti", copy: "Copia",
+      importantTitle: "Importante", importantBold: "Mantieni l'app sempre aggiornata.",
+      importantText: "Le offerte e i link vengono aggiornati regolarmente. Assicurati di utilizzare la versione più recente.",
+      legalTitle: "Legale", privacy: "Informativa sulla Privacy", terms: "Termini e Condizioni",
+      settingsTitle: "Impostazioni", appearance: "Aspetto", darkMode: "Modalità Scura", language: "Lingua",
+      appBehavior: "Comportamento App", openInMedia: "Apri in Media", openInApp: "Apri in App",
+      copied: "Copiato!", shareCopied: "Link copiato! Puoi condividerlo con i tuoi amici.",
+      promoCopy: "Copia Codice", explore: "Esplora", items: "articoli", loading: "Caricamento...",
+      hotTitle: "Prodotti in Evidenza", hotSub: "Scopri i più venduti e prodotti con sconti speciali.",
+      hotDownloadTitle: "Scarica l'App Productora per Più Prodotti!",
+      hotDownloadDesc: "Hai visto 100 offerte speciali in questa categoria. Scarica la nostra app mobile Productora da Google Play per migliaia di prodotti aggiuntivi, notifiche istantanee e più sconti.",
+      hotDownloadBtn: "Scarica su Google Play",
+      hotSearchPlaceholder: "Cerca per nome prodotto, categoria...",
+      hotNoResultTitle: "Nessun Prodotto Trovato",
+      hotNoResultDesc: "Non abbiamo trovato prodotti corrispondenti alla tua ricerca. Scarica l'app mobile Productora per esplorare migliaia di prodotti in più e offerte esclusive!",
+      hotNoResultBtn: "Sfoglia di Più nell'App Productora",
+      cat_mainHome: "Home", cat_superDeals: "Super Offerte", cat_bundleDeals: "Offerte in Pacchetto", cat_bestSellers: "Più Venduti", cat_business: "Business", cat_freeGift: "Regalo Gratuito", cat_plusDeals: "Offerte Plus", cat_newDeals: "Nuove Offerte", cat_welcomeDeals: "Offerte di Benvenuto", cat_choice: "Scelta", cat_featuredBrands: "Marchi in Evidenza", cat_weeklyDeals: "Offerte Settimanali",
+      cat_appliances: "Elettrodomestici", cat_artsCrafts: "Arte, Bricolage & Cucito", cat_automotive: "Automotive", cat_babyMaternity: "Neonati & Maternità", cat_bagsLuggage: "Borse & Valigie", cat_beautyHealth: "Bellezza & Salute", cat_booksMedia: "Libri & Media", cat_businessScience: "Business, Industria & Scienza", cat_cellPhones: "Cellulari & Accessori", cat_electronics: "Elettronica", cat_furniture: "Mobili", cat_hairWigs: "Extension & Parrucche", cat_homeLiving: "Casa & Vita", cat_jewelry: "Gioielli & Accessori", cat_mensClothing: "Abbigliamento Uomo", cat_motorcycles: "Moto & Sport Motoristici", cat_novelty: "Novità & Uso Speciale", cat_officeSchool: "Ufficio & Scuola", cat_petSupplies: "Articoli per Animali", cat_shoes: "Scarpe", cat_sportsOutdoors: "Sport & All'Aperto", cat_toolsHome: "Utensili & Fai da Te", cat_toysGames: "Giocattoli & Giochi", cat_womensClothing: "Abbigliamento Donna"
+    },
+    pt: {
+      heroBadge: "Marketplace Global", heroTitle1: "Abasteça Melhor,", heroTitle2: "Comercie Global",
+      heroSub: "Descubra fornecedores verificados e ofertas por atacado imbatíveis em mais de 40 categorias — com nossos links de afiliado.",
+      featured: "Destaques", allCategories: "Todas as Categorias",
+      navHome: "Início", navPromo: "Promo", navHot: "Produtos Quentes", navInfo: "Info",
+      promoTitle: "Códigos Promocionais", promoSub: "Códigos promocionais exclusivos para Affiliate Marketing. Volte em breve!",
+      promoActive: "Códigos Promo Ativos",
+      promoEmptyTitle: "Em Breve", promoEmptyText: "Os códigos promocionais serão compartilhados em breve. Fique ligado!",
+      infoPageTitle: "Sobre & Info", infoPageSub: "Saiba mais sobre o app e entre em contato.",
+      infoSectionTitle: "Objetivo do App",
+      infoText: "Este app dá acesso rápido aos produtos por atacado e às melhores ofertas B2B por meio de links de afiliado. Nosso objetivo é simplificar o abastecimento e reunir as melhores ofertas de fornecedores em um só lugar.",
+      infoShareText: "Compartilhe as campanhas com seus parceiros e economizem juntos! Quanto mais pessoas você compartilhar, mais gente pode se beneficiar.",
+      rateTitle: "Avalie o App", rateSub: "Se você gosta do nosso app, nos dê 5 estrelas no Google Play!", rateBtn: "Avaliar no Google Play",
+      contactTitle: "Contato", copy: "Copiar",
+      importantTitle: "Importante", importantBold: "Mantenha o app sempre atualizado.",
+      importantText: "Ofertas e links são atualizados regularmente. Certifique-se de usar a versão mais recente.",
+      legalTitle: "Legal", privacy: "Política de Privacidade", terms: "Termos e Condições",
+      settingsTitle: "Configurações", appearance: "Aparência", darkMode: "Modo Escuro", language: "Idioma",
+      appBehavior: "Comportamento do App", openInMedia: "Abrir em Mídia", openInApp: "Abrir no App",
+      copied: "Copiado!", shareCopied: "Link copiado! Você pode compartilhá-lo com seus amigos.",
+      promoCopy: "Copiar Código", explore: "Explorar", items: "itens", loading: "Carregando...",
+      hotTitle: "Produtos em Destaque", hotSub: "Descubra os mais vendidos e produtos com descontos especiais.",
+      hotDownloadTitle: "Baixe o App Productora para Mais Produtos!",
+      hotDownloadDesc: "Você viu 100 ofertas especiais nesta categoria. Baixe nosso app móvel Productora no Google Play para milhares de produtos adicionais, notificações instantâneas e mais descontos.",
+      hotDownloadBtn: "Baixar no Google Play",
+      hotSearchPlaceholder: "Pesquisar por nome do produto, categoria...",
+      hotNoResultTitle: "Nenhum Produto Encontrado",
+      hotNoResultDesc: "Não encontramos produtos correspondentes à sua pesquisa. Baixe o app móvel Productora para explorar milhares de produtos a mais e ofertas exclusivas!",
+      hotNoResultBtn: "Ver Mais no App Productora",
+      cat_mainHome: "Início", cat_superDeals: "Super Ofertas", cat_bundleDeals: "Ofertas em Pacote", cat_bestSellers: "Mais Vendidos", cat_business: "Negócios", cat_freeGift: "Brinde Grátis", cat_plusDeals: "Ofertas Plus", cat_newDeals: "Novas Ofertas", cat_welcomeDeals: "Ofertas de Boas-vindas", cat_choice: "Escolha", cat_featuredBrands: "Marcas em Destaque", cat_weeklyDeals: "Ofertas Semanais",
+      cat_appliances: "Eletrodomésticos", cat_artsCrafts: "Arte, Artesanato & Costura", cat_automotive: "Automotivo", cat_babyMaternity: "Bebê & Maternidade", cat_bagsLuggage: "Bolsas & Bagagem", cat_beautyHealth: "Beleza & Saúde", cat_booksMedia: "Livros & Mídia", cat_businessScience: "Negócios, Indústria & Ciência", cat_cellPhones: "Celulares & Acessórios", cat_electronics: "Eletrônicos", cat_furniture: "Móveis", cat_hairWigs: "Extensões & Perucas", cat_homeLiving: "Casa & Vida", cat_jewelry: "Joias & Acessórios", cat_mensClothing: "Roupas Masculinas", cat_motorcycles: "Motos & Esportes Motorizados", cat_novelty: "Novidades & Uso Especial", cat_officeSchool: "Escritório & Escola", cat_petSupplies: "Produtos para Animais", cat_shoes: "Sapatos", cat_sportsOutdoors: "Esportes & Ar Livre", cat_toolsHome: "Ferramentas & Melhorias Residenciais", cat_toysGames: "Brinquedos & Jogos", cat_womensClothing: "Roupas Femininas"
+    },
+    ja: {
+      heroBadge: "グローバルマーケットプレイス", heroTitle1: "よりスマートに調達、", heroTitle2: "グローバルに取引",
+      heroSub: "40以上のカテゴリで認証済みサプライヤーと卸売ディールを発見 — 私たちのアフィリエイトリンク搭載。",
+      featured: "注目", allCategories: "すべてのカテゴリ",
+      navHome: "ホーム", navPromo: "プロモ", navHot: "人気商品", navInfo: "情報",
+      promoTitle: "プロモコード", promoSub: "Affiliate Marketing限定プロモコード。近日公開！",
+      promoActive: "有効なプロモコード",
+      promoEmptyTitle: "近日公開", promoEmptyText: "プロモコードは近日共有されます。お楽しみに！",
+      infoPageTitle: "アプリについて", infoPageSub: "アプリについて詳しく知り、お問い合わせください。",
+      infoSectionTitle: "アプリの目的",
+      infoText: "このアプリは、卸売製品と最新のB2Bディールにアフィリエイトリンクを通じて素早くアクセスできるようにします。私たちの目標は調達を簡素化し、最高のサプライヤーオファーを一か所に集めることです。",
+      infoShareText: "キャンペーンをパートナーと共有して、一緒に節約しましょう！より多くの人と共有するほど、より多くの人が恩恵を受けられます。",
+      rateTitle: "アプリを評価", rateSub: "アプリが気に入ったら、Google Playで5つ星をお願いします！", rateBtn: "Google Playで評価",
+      contactTitle: "お問い合わせ", copy: "コピー",
+      importantTitle: "重要", importantBold: "アプリを常に最新の状態に保ってください。",
+      importantText: "お得情報とリンクは定期的に更新されます。最新バージョンを使用していることを確認してください。",
+      legalTitle: "法的情報", privacy: "プライバシーポリシー", terms: "利用規約",
+      settingsTitle: "設定", appearance: "外観", darkMode: "ダークモード", language: "言語",
+      appBehavior: "アプリの動作", openInMedia: "メディアで開く", openInApp: "アプリで開く",
+      copied: "コピーしました！", shareCopied: "リンクをコピーしました！友達と共有できます。",
+      promoCopy: "コードをコピー", explore: "探索", items: "アイテム", loading: "読み込み中...",
+      hotTitle: "人気商品", hotSub: "ベストセラーと特別割引製品を発見。",
+      hotDownloadTitle: "もっと多くの製品のためにProductoraアプリをダウンロード！",
+      hotDownloadDesc: "このカテゴリで100件の特別なお得情報を見ました。数千の追加製品、即時通知、さらなる割引のためにGoogle PlayからProductoraモバイルアプリをダウンロードしてください。",
+      hotDownloadBtn: "Google Playでダウンロード",
+      hotSearchPlaceholder: "製品名、カテゴリで検索...",
+      hotNoResultTitle: "製品が見つかりません",
+      hotNoResultDesc: "検索に一致する製品が見つかりませんでした。Productoraモバイルアプリをダウンロードして、何千もの追加製品や限定セールをご覧ください！",
+      hotNoResultBtn: "Productoraアプリでもっと見る",
+      cat_mainHome: "メインホーム", cat_superDeals: "スーパーディール", cat_bundleDeals: "バンドルディール", cat_bestSellers: "ベストセラー", cat_business: "ビジネス", cat_freeGift: "無料ギフト", cat_plusDeals: "プラスディール", cat_newDeals: "新規ディール", cat_welcomeDeals: "ウェルカムディール", cat_choice: "チョイス", cat_featuredBrands: "注目ブランド", cat_weeklyDeals: "ウィークリーディール",
+      cat_appliances: "家電", cat_artsCrafts: "芸術、工芸 & 手芸", cat_automotive: "自動車", cat_babyMaternity: "ベビー & マタニティ", cat_bagsLuggage: "バッグ & 旅行かばん", cat_beautyHealth: "ビューティー & ヘルス", cat_booksMedia: "本 & メディア", cat_businessScience: "ビジネス、産業 & 科学", cat_cellPhones: "携帯電話 & アクセサリー", cat_electronics: "エレクトロニクス", cat_furniture: "家具", cat_hairWigs: "ヘアエクステ & ウィッグ", cat_homeLiving: "ホーム & リビング", cat_jewelry: "ジュエリー & アクセサリー", cat_mensClothing: "メンズウェア", cat_motorcycles: "オートバイ & パワースポーツ", cat_novelty: "ノベルティ & 特殊用途", cat_officeSchool: "オフィス & 学校用品", cat_petSupplies: "ペット用品", cat_shoes: "シューズ", cat_sportsOutdoors: "スポーツ & アウトドア", cat_toolsHome: "工具 & 日曜大工", cat_toysGames: "おもちゃ & ゲーム", cat_womensClothing: "レディースウェア"
+    },
+    ko: {
+      heroBadge: "글로벌 마켓플레이스", heroTitle1: "더 스마트한 소싱,", heroTitle2: "글로벌 거래",
+      heroSub: "40개 이상의 카테고리에서 검증된 공급업체와 최고의 도매 거래를 만나보세요 — 제휴 링크 제공.",
+      featured: "추천", allCategories: "모든 카테고리",
+      navHome: "홈", navPromo: "프로모", navHot: "인기 상품", navInfo: "정보",
+      promoTitle: "프로모 코드", promoSub: "Affiliate Marketing 독점 프로모 코드. 곧 다시 확인하세요!",
+      promoActive: "활성 프로모 코드",
+      promoEmptyTitle: "곧 공개", promoEmptyText: "프로모 코드가 곧 공유됩니다. 기대해 주세요!",
+      infoPageTitle: "정보 & 안내", infoPageSub: "앱에 대해 자세히 알아보고 문의하세요.",
+      infoSectionTitle: "앱 목적",
+      infoText: "이 앱은 도매 제품과 최신 B2B 거래를 제휴 링크를 통해 빠르게 제공합니다. 우리의 목표는 소싱을 단순화하고 최고의 공급업체 혜택을 한 곳에 모으는 것입니다.",
+      infoShareText: "파트너와 캠페인을 공유하고 함께 절약하세요! 더 많은 사람과 공유할수록 더 많은 사람이 혜택을 받을 수 있습니다.",
+      rateTitle: "앱 평가하기", rateSub: "앱이 마음에 드시면 Google Play에서 별 5개를 주세요!", rateBtn: "Google Play에서 평가",
+      contactTitle: "연락처", copy: "복사",
+      importantTitle: "중요", importantBold: "앱을 항상 최신 상태로 유지하세요.",
+      importantText: "할인 및 링크는 정기적으로 업데이트됩니다. 최신 버전을 사용하고 있는지 확인하세요.",
+      legalTitle: "법적 고지", privacy: "개인정보 처리방침", terms: "이용약관",
+      settingsTitle: "설정", appearance: "화면", darkMode: "다크 모드", language: "언어",
+      appBehavior: "앱 동작", openInMedia: "미디어에서 열기", openInApp: "앱에서 열기",
+      copied: "복사됨!", shareCopied: "링크가 복사되었습니다! 친구들과 공유할 수 있습니다.",
+      promoCopy: "코드 복사", explore: "탐색", items: "개 항목", loading: "로딩 중...",
+      hotTitle: "인기 상품", hotSub: "베스트셀러와 특별 할인 제품을 발견하세요.",
+      hotDownloadTitle: "더 많은 제품을 위해 Productora 앱을 다운로드하세요!",
+      hotDownloadDesc: "이 카테고리에서 100개의 특별 거래를 확인했습니다. 수천 개의 추가 제품, 즉시 알림 및 추가 할인을 위해 Google Play에서 Productora 모바일 앱을 다운로드하세요.",
+      hotDownloadBtn: "Google Play에서 다운로드",
+      hotSearchPlaceholder: "제품 이름, 카테고리로 검색...",
+      hotNoResultTitle: "제품을 찾을 수 없습니다",
+      hotNoResultDesc: "검색과 일치하는 제품을 찾을 수 없습니다. Productora 모바일 앱을 다운로드하여 수천 개의 추가 제품과 독점 특가 상품을 확인하세요!",
+      hotNoResultBtn: "Productora 앱에서 더 보기",
+      cat_mainHome: "메인 홈", cat_superDeals: "슈퍼 딜", cat_bundleDeals: "번들 딜", cat_bestSellers: "베스트 셀러", cat_business: "비즈니스", cat_freeGift: "무료 기프트", cat_plusDeals: "플러스 딜", cat_newDeals: "신규 딜", cat_welcomeDeals: "웰컴 딜", cat_choice: "초이스", cat_featuredBrands: "주요 브랜드", cat_weeklyDeals: "위클리 딜",
+      cat_appliances: "가전제품", cat_artsCrafts: "예술, 공예 & 재봉", cat_automotive: "자동차", cat_babyMaternity: "유아 & 임산부", cat_bagsLuggage: "가방 & 여행용 가방", cat_beautyHealth: "뷰티 & 건강", cat_booksMedia: "도서 & 미디어", cat_businessScience: "비즈니스, 산업 & 과학", cat_cellPhones: "휴대폰 & 액세서리", cat_electronics: "전자제품", cat_furniture: "가구", cat_hairWigs: "헤어 익스텐션 & 가발", cat_homeLiving: "홈 & 리빙", cat_jewelry: "주얼리 & 액세서리", cat_mensClothing: "남성 의류", cat_motorcycles: "오토바이 & 파워스포츠", cat_novelty: "신상품 & 특수 용도", cat_officeSchool: "사무실 & 학교 용품", cat_petSupplies: "반려동물 용품", cat_shoes: "신발", cat_sportsOutdoors: "스포츠 & 아웃도어", cat_toolsHome: "공구 & 홈 인프로브먼트", cat_toysGames: "장난감 & 게임", cat_womensClothing: "여성 의류"
+    },
+    zh: {
+      heroBadge: "全球市场", heroTitle1: "更智能的采购，", heroTitle2: "全球贸易",
+      heroSub: "在40多个类别中发现经过验证的供应商和无与伦比的批发优惠 — 由我们的联盟链接提供支持。",
+      featured: "精选", allCategories: "所有类别",
+      navHome: "首页", navPromo: "优惠", navHot: "热门产品", navInfo: "信息",
+      promoTitle: "优惠码", promoSub: "Affiliate Marketing专属优惠码。敬请期待！",
+      promoActive: "有效优惠码",
+      promoEmptyTitle: "即将推出", promoEmptyText: "优惠码即将分享。敬请关注！",
+      infoPageTitle: "关于 & 信息", infoPageSub: "了解更多关于应用的信息并联系我们。",
+      infoSectionTitle: "应用目的",
+      infoText: "此应用让您快速访问批发产品和最新B2B优惠，通过联盟链接实现。我们的目标是简化采购，并将最佳供应商优惠集中在一个地方。",
+      infoShareText: "与合作伙伴分享活动，一起节省！您分享的人越多，受益的人就越多。",
+      rateTitle: "为应用评分", rateSub: "如果您喜欢我们的应用，请在 Google Play 上给我们 5 星！", rateBtn: "在 Google Play 上评分",
+      contactTitle: "联系", copy: "复制",
+      importantTitle: "重要", importantBold: "请始终保持应用为最新版本。",
+      importantText: "优惠和链接会定期更新。请确保您使用的是最新版本。",
+      legalTitle: "法律", privacy: "隐私政策", terms: "条款和条件",
+      settingsTitle: "设置", appearance: "外观", darkMode: "深色模式", language: "语言",
+      appBehavior: "应用行为", openInMedia: "在媒体中打开", openInApp: "在应用中打开",
+      copied: "已复制！", shareCopied: "链接已复制！您可以与朋友分享。",
+      promoCopy: "复制代码", explore: "探索", items: "项", loading: "加载中...",
+      hotTitle: "热门产品", hotSub: "发现畅销品和特别折扣产品。",
+      hotDownloadTitle: "下载Productora应用获取更多产品！",
+      hotDownloadDesc: "您已在此类别中看到了100件特别优惠。从Google Play下载我们的Productora移动应用，获取数千种额外产品、即时通知和更多折扣。",
+      hotDownloadBtn: "在 Google Play 下载",
+      hotSearchPlaceholder: "按产品名称、类别搜索...",
+      hotNoResultTitle: "未找到产品",
+      hotNoResultDesc: "我们找不到与您的搜索匹配的产品。下载Productora移动应用，探索数千种更多产品和独家优惠！",
+      hotNoResultBtn: "在Productora应用中浏览更多",
+      cat_mainHome: "主页", cat_superDeals: "超级优惠", cat_bundleDeals: "捆绑优惠", cat_bestSellers: "畅销品", cat_business: "商业", cat_freeGift: "免费礼品", cat_plusDeals: "Plus优惠", cat_newDeals: "新优惠", cat_welcomeDeals: "迎新优惠", cat_choice: "精选", cat_featuredBrands: "精选品牌", cat_weeklyDeals: "每周优惠",
+      cat_appliances: "家用电器", cat_artsCrafts: "艺术、工艺和缝纫", cat_automotive: "汽车", cat_babyMaternity: "婴儿与孕妇", cat_bagsLuggage: "箱包", cat_beautyHealth: "美容与健康", cat_booksMedia: "图书与媒体", cat_businessScience: "商业、工业与科学", cat_cellPhones: "手机与配件", cat_electronics: "电子产品", cat_furniture: "家具", cat_hairWigs: "接发与假发", cat_homeLiving: "家居与生活", cat_jewelry: "珠宝与配饰", cat_mensClothing: "男装", cat_motorcycles: "摩托车与动力运动", cat_novelty: "新奇与特殊用途", cat_officeSchool: "办公与学校用品", cat_petSupplies: "宠物用品", cat_shoes: "鞋类", cat_sportsOutdoors: "运动与户外", cat_toolsHome: "工具与家居装修", cat_toysGames: "玩具与游戏", cat_womensClothing: "女装"
+    }
+  };
+
+  var PRIVACY = {
+    en: "<p><strong>Privacy Policy</strong></p><p>Daa Studio built the AliExpress Affiliate Marketing app as a free app. This SERVICE is provided by Daa Studio at no cost and is intended for use as is.</p><p>This page informs visitors regarding our policies with the collection, use, and disclosure of Personal Information.</p><p>If you choose to use our Service, you agree to the collection and use of information in relation to this policy. We will not use or share your information with anyone except as described in this Privacy Policy.</p><h4>Information Collection and Use</h4><p>For a better experience, we may require you to provide certain personally identifiable information. The information we request is retained on your device and is not collected by us in any way.</p><p>The app uses third-party services that may collect information used to identify you: Google Play Services, AdMob, Google Analytics for Firebase, Firebase Crashlytics.</p><h4>Log Data</h4><p>Whenever you use our Service, in case of an error we collect data and information (through third-party products) called Log Data. This may include your IP address, device name, OS version, app configuration, time and date of use, and other statistics.</p><h4>Cookies</h4><p>The app may use third-party code and libraries that use cookies to collect information and improve services. You can accept or refuse these cookies.</p><h4>Service Providers</h4><p>We may employ third-party companies to facilitate our Service, provide it on our behalf, perform related services, or assist in analyzing usage. They have access to Personal Information to perform tasks on our behalf and are obligated not to disclose or use it for other purposes.</p><h4>Security</h4><p>AliExpress Affiliate Marketing app maker and makers are not responsible for any liability and damages. All responsibility belongs to the user. We value your trust and strive to use commercially acceptable means to protect your Personal Information, but no method of transmission or storage is 100% secure.</p><h4>Links to Other Sites</h4><p>This Service may contain links to other sites. If you click a third-party link, you will be directed to that site. We strongly advise you to review their Privacy Policy.</p><h4>Children's Privacy</h4><p>These Services do not address anyone under the age of 13. We do not knowingly collect personally identifiable information from children under 13.</p><h4>Changes to This Privacy Policy</h4><p>We may update our Privacy Policy from time to time. You are advised to review this page periodically. This policy is effective as of 2021-11-01.</p><h4>Contact Us</h4><p>If you have questions or suggestions, contact us at daastudio42@gmail.com.</p>",
+    tr: "<p><strong>Gizlilik Politikası</strong></p><p>Daa Studio, AliExpress Affiliate Marketing uygulamasını ücretsiz bir uygulama olarak geliştirmiştir. Bu HİZMET, Daa Studio tarafından ücretsiz olarak sunulmaktadır ve olduğu gibi kullanılması amaçlanmıştır.</p><p>Bu sayfa, ziyaretçileri Kişisel Bilgilerin toplanması, kullanılması ve ifşa edilmesiyle ilgili politikalarımız hakkında bilgilendirir.</p><p>Hizmetimizi kullanmayı seçerseniz, bu politikayla ilgili bilgilerin toplanmasına ve kullanılmasına onay vermiş olursunuz. Bilgilerinizi bu Gizlilik Politikasında açıklananlar dışında kimseyle paylaşmayız.</p><h4>Bilgi Toplama ve Kullanımı</h4><p>Daha iyi bir deneyim için sizden belirli kişisel bilgiler sağlamanızı isteyebiliriz. Talep ettiğimiz bilgiler cihazınızda saklanır ve tarafımızca toplanmaz.</p><p>Uygulama, sizi tanımlamak için bilgi toplayabilecek üçüncü taraf hizmetleri kullanır: Google Play Services, AdMob, Google Analytics for Firebase, Firebase Crashlytics.</p><h4>Günlük Verileri</h4><p>Hizmetimizi kullandığınızda, bir hata durumunda telefonunuzda Günlük Verileri toplanır. Bu veriler IP adresinizi, cihaz adınızı, işletim sistemi sürümünü, kullanım tarih ve saatinizi ve diğer istatistikleri içerebilir.</p><h4>Çerezler</h4><p>Uygulama, bilgi toplamak ve hizmetleri geliştirmek için çerez kullanan üçüncü taraf kod ve kitaplıkları kullanabilir. Bu çerezleri kabul edebilir veya reddedebilirsiniz.</p><h4>Hizmet Sağlayıcılar</h4><p>Hizmetimizi kolaylaştırmak, sağlamak, ilgili hizmetleri gerçekleştirmek veya kullanımı analiz etmemize yardımcı olmak için üçüncü taraf şirketler kullanabiliriz. Bu taraflar, kendilerine verilen görevleri yerine getirmek için Kişisel Bilgilerinize erişebilir ve başka amaçla kullanmamakla yükümlüdür.</p><h4>Güvenlik</h4><p>AliExpress Affiliate Marketing uygulaması yapımcısı ve yapımcıları hiçbir sorumluluk ve zarardan sorumlu değildir. Tüm sorumluluk kullanıcıya aittir. Kişisel Bilgilerinizi korumak için ticari olarak kabul edilebilir yöntemler kullanmaya çalışıyoruz, ancak hiçbir iletim veya depolama yöntemi %100 güvenli değildir.</p><h4>Diğer Sitelere Bağlantılar</h4><p>Bu Hizmet diğer sitelere bağlantılar içerebilir. Üçüncü taraf bir bağlantıya tıklarsanız o siteye yönlendirilirsiniz. Gizlilik Politikalarını incelemenizi öneririz.</p><h4>Çocukların Gizliliği</h4><p>Bu Hizmetler 13 yaşın altındaki hiç kimseye hitap etmez. 13 yaşın altındaki çocuklardan bilerek kişisel bilgi toplamıyoruz.</p><h4>Değişiklikler</h4><p>Gizlilik Politikamızı zaman zaman güncelleyebiliriz. Bu sayfayı periyodik olarak incelemeniz önerilir. Bu politika 2021-11-01 tarihinden itibaren geçerlidir.</p><h4>Bize Ulaşın</h4><p>Sorularınız için daastudio42@gmail.com adresinden bizimle iletişime geçin.</p>"
+  };
+  var TERMS = {
+    en: "<p><strong>Terms & Conditions</strong></p><p>By downloading or using the app, these terms automatically apply to you. AliExpress Affiliate Marketing app maker and makers are not responsible for any liability and damages. All responsibility belongs to the user. You may not copy, modify, or extract the source code of the app, or translate it into other languages, or make derivative versions. All trademarks, copyright, database rights and other intellectual property rights related to the app belong to Daa Studio.</p><p>Daa Studio is committed to ensuring the app is useful and efficient. We reserve the right to make changes or charge for services at any time. We will never charge you without clearly explaining what you are paying for.</p><p>The app stores and processes personal data you have provided in order to provide our Service. It's your responsibility to keep your phone and app access secure. We recommend not jailbreaking or rooting your phone.</p><p>The app uses third-party services that declare their own Terms and Conditions: Google Play Services, AdMob, Google Analytics for Firebase, Firebase Crashlytics.</p><p>Certain functions require an active internet connection. Daa Studio cannot take responsibility if the app does not work at full functionality due to lack of Wi-Fi or data allowance.</p><p>Daa Studio accepts no liability for any loss, direct or indirect, you experience as a result of relying wholly on this functionality of the app.</p><p>We may update the app. You promise to always accept updates when offered. We may also stop providing the app and terminate use at any time.</p><h4>Changes to These Terms</h4><p>We may update our Terms from time to time. You are advised to review this page periodically. These terms are effective as of 2021-11-01.</p><h4>Contact Us</h4><p>If you have questions, contact us at daastudio42@gmail.com.</p>",
+    tr: "<p><strong>Kullanım Şartları</strong></p><p>Uygulamayı indirerek veya kullanarak, bu şartlar otomatik olarak sizin için geçerli olur. AliExpress Affiliate Marketing uygulaması yapımcısı ve yapımcıları hiçbir sorumluluk ve zarardan sorumlu değildir. Tüm sorumluluk kullanıcıya aittir. Uygulamayı kopyalama, değiştirme, kaynak kodunu çıkarma, başka dillere çevirme veya türev sürümler oluşturma izniniz yoktur. Uygulamayla ilgili tüm ticari markalar, telif hakkı, veritabanı hakları ve diğer fikri mülkiyet hakları Daa Studio'ya aittir.</p><p>Daa Studio, uygulamanın kullanışlı ve verimli olmasını sağlamayı taahhüt eder. Herhangi bir zamanda değişiklik yapma veya hizmetleri için ücret alma hakkımızı saklı tutarız. Ne için ödeme yaptığınızı açıkça belirtmeden asla ücret almayız.</p><p>Uygulama, Hizmetimizi sağlamak için bize sağladığınız kişisel verileri saklar ve işler. Telefonunuzu ve uygulamaya erişimi güvende tutmak sizin sorumluluğunuzdadır. Telefonunuzu jailbreak veya root yapmamanızı öneririz.</p><p>Uygulama, kendi Kullanım Şartlarını beyan eden üçüncü taraf hizmetleri kullanır: Google Play Services, AdMob, Google Analytics for Firebase, Firebase Crashlytics.</p><p>Belirli işlevler aktif bir internet bağlantısı gerektirir. Wi-Fi veya veri ödeneği eksikliği nedeniyle uygulamanın tam işlevsellikte çalışmamasından Daa Studio sorumlu tutulamaz.</p><p>Daa Studio, uygulamanın bu işlevselliğine tamamen güvenmeniz sonucunda yaşadığınız doğrudan veya dolaylı herhangi bir kayıp için sorumluluk kabul etmez.</p><p>Uygulamayı güncelleyebiliriz. Size sunulduğunda güncellemeleri kabul etmeyi taahhüt edersiniz. Uygulamayı sağlamayı durdurabilir ve kullanımı sonlandırabiliriz.</p><h4>Değişiklikler</h4><p>Kullanım Şartlarımızı zaman zaman güncelleyebiliriz. Bu sayfayı periyodik olarak incelemeniz önerilir. Bu şartlar 2021-11-01 tarihinden itibaren geçerlidir.</p><h4>Bize Ulaşın</h4><p>Sorularınız için daastudio42@gmail.com adresinden bizimle iletişime geçin.</p>"
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function openPlayStore() { window.location.href = PLAY_URL; }
+
+  var currentTheme = "dark";
+  try { currentTheme = localStorage.getItem("theme") || "dark"; } catch(e) {}
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    currentTheme = theme;
+    var sw = $("themeSwitch");
+    if (sw) sw.classList.toggle("on", theme === "dark");
+    try { localStorage.setItem("theme", theme); } catch(e) {}
+  }
+  $("themeSwitch").addEventListener("click", function(){ applyTheme(currentTheme === "dark" ? "light" : "dark"); });
+  applyTheme(currentTheme);
+
+  var appMode = false;
+  try { 
+    var savedMode = localStorage.getItem("appMode");
+    if (savedMode !== null) appMode = savedMode === "true";
+  } catch(e) {}
+  
+  function applyAppMode(mode, sendMessage) {
+    appMode = mode;
+    var sw = $("appModeSwitch");
+    var label = $("appModeLabel");
+    if (sw) sw.classList.toggle("on", mode);
+    if (label) {
+      label.textContent = mode ? t("openInApp") : t("openInMedia");
+    }
+    try { localStorage.setItem("appMode", mode); } catch(e) {}
+    if (sendMessage && window.AppInventor) {
+      window.AppInventor.setWebViewString(mode ? "webview_acik" : "webview_kapali");
+    }
+  }
+
+  $("appModeSwitch").addEventListener("click", function(){ 
+    applyAppMode(!appMode, true);
+  });
+
+  var currentLang = "en";
+  try { currentLang = localStorage.getItem("lang") || "en"; } catch(e) {}
+  if (!I18N[currentLang]) currentLang = "en";
+
+  function t(key) {
+    var dict = I18N[currentLang] || I18N.en;
+    return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+  }
+
+  function applyLang(lang) {
+    if (!I18N[lang]) lang = "en";
+    try { localStorage.setItem("lang", lang); } catch(e) {}
+    location.reload();
+  }
+
+  var langGrid = $("langGrid");
+  LANGS.forEach(function(L){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lang-btn";
+    b.setAttribute("data-lang", L.code);
+    b.innerHTML = '<span class="flag">' + L.flag + '</span><span>' + L.label + '</span>';
+    b.addEventListener("click", function(){ applyLang(L.code); });
+    langGrid.appendChild(b);
+  });
+
+  function renderCategories() {
+    var quickStrip = $("quickStrip");
+    var featGrid = $("featuredGrid");
+    var catList = $("catList");
+    var catCount = $("catCount");
+    quickStrip.innerHTML = "";
+    featGrid.innerHTML = "";
+    catList.innerHTML = "";
+    
+    var mainCats = CATEGORIES.filter(function(c){ return c.group === "main"; });
+    var allCats = CATEGORIES.filter(function(c){ return c.group === "all"; });
+    
+    catCount.textContent = allCats.length + " " + t("items");
+
+    mainCats.forEach(function(cat){
+      var a = document.createElement("a");
+      a.className = "quick-chip";
+      a.href = cat.url; a.rel = "noopener noreferrer";
+      a.target = "_self";
+      a.innerHTML = '<span class="qi">' + cat.icon + '</span><span>' + t("cat_" + cat.key) + '</span>';
+      quickStrip.appendChild(a);
+    });
+    
+    mainCats.forEach(function(cat){
+      var a = document.createElement("a");
+      a.className = "feat-card"; a.href = cat.url; a.rel = "noopener noreferrer";
+      a.target = "_self";
+      a.innerHTML = '<div class="feat-icon">' + cat.icon + '</div>' +
+                    '<div class="feat-name">' + t("cat_" + cat.key) + '</div>' +
+                    '<div class="feat-go">' + t("explore") + ' ↗</div>';
+      featGrid.appendChild(a);
+    });
+
+    var secHead = document.createElement("div");
+    secHead.className = "sec-head";
+    secHead.innerHTML = '<div class="sec-title"><span class="bar"></span><h2>' + t("allCategories") + '</h2></div>';
+    catList.appendChild(secHead);
+
+    allCats.forEach(function(cat){
+      var a = document.createElement("a");
+      a.className = "cat-card"; a.href = cat.url; a.rel = "noopener noreferrer";
+      a.target = "_self";
+      var ico = document.createElement("div");
+      ico.className = "cat-ico"; ico.textContent = cat.icon;
+      var body = document.createElement("div");
+      body.className = "cat-body";
+      var nm = document.createElement("div");
+      nm.className = "cat-name"; nm.textContent = t("cat_" + cat.key);
+      var go = document.createElement("div");
+      go.className = "cat-go"; go.textContent = t("explore") + " ↗";
+      body.appendChild(nm); body.appendChild(go);
+      var share = document.createElement("button");
+      share.type = "button"; share.className = "cat-share";
+      share.setAttribute("aria-label", "Share");
+      share.textContent = "📤";
+      share.addEventListener("click", function(e){
+        e.preventDefault(); e.stopPropagation();
+        copyToClipboard(cat.url, function(){ showToast(t("shareCopied")); });
+      });
+      a.appendChild(ico); a.appendChild(body); a.appendChild(share);
+      catList.appendChild(a);
+    });
+  }
+
+  function renderPromoList() {
+    var list = $("promoList");
+    if (!list) return;
+    list.innerHTML = "";
+    var empty = document.createElement("div");
+    empty.className = "promo-empty";
+    empty.innerHTML =
+      '<div class="pe-icon">🎟️</div>' +
+      '<h3>' + t("promoEmptyTitle") + '</h3>' +
+      '<p>' + t("promoEmptyText") + '</p>';
+    list.appendChild(empty);
+  }
+
+  var stars = Array.prototype.slice.call(document.querySelectorAll("#stars .star"));
+  function paintStars(v) {
+    stars.forEach(function(s){ s.classList.toggle("lit", parseInt(s.getAttribute("data-v"), 10) <= v); });
+  }
+  stars.forEach(function(star){
+    var v = parseInt(star.getAttribute("data-v"), 10);
+    star.addEventListener("mouseenter", function(){
+      stars.forEach(function(s){ s.classList.toggle("hovered", parseInt(s.getAttribute("data-v"), 10) <= v); });
+    });
+    star.addEventListener("mouseleave", function(){ stars.forEach(function(s){ s.classList.remove("hovered"); }); });
+    star.addEventListener("click", function(){ paintStars(v); setTimeout(openPlayStore, 280); });
+  });
+  $("rateBtn").addEventListener("click", function(e){ e.preventDefault(); openPlayStore(); });
+
+  function copyToClipboard(text, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(cb).catch(function(){ fbCopy(text, cb); });
+    } else { fbCopy(text, cb); }
+  }
+  function fbCopy(text, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(ta);
+    if (cb) cb();
+  }
+  var toast = $("toast");
+  function showToast(msg) {
+    if (msg) toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function(){ toast.classList.remove("show"); }, 2000);
+  }
+  $("copyBtn").addEventListener("click", function(){
+    var btn = this;
+    copyToClipboard("daastudio42@gmail.com", function(){
+      btn.classList.add("copied");
+      showToast(t("copied"));
+      setTimeout(function(){ btn.classList.remove("copied"); }, 1800);
+    });
+  });
+
+  function parseHotData(text) {
+    text = text.replace(/^\uFEFF/, '').trim();
+    var lines = text.split(/\r?\n/);
+    var products = [];
+    var startIndex = 0;
+    if (lines.length > 0 && lines[0].toLowerCase().includes('productid')) {
+      startIndex = 1;
+    }
+    for (var i = startIndex; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      
+      var delimiter = line.includes('\t') ? '\t' : ',';
+      var parts = [];
+      if (delimiter === ',') {
+        var current = '';
+        var inQuotes = false;
+        for (var j = 0; j < line.length; j++) {
+          var char = line[j];
+          if (char === '"') {
+            inQuotes = !inQuotes;
+          } else if (char === ',' && !inQuotes) {
+            parts.push(current.trim());
+            current = '';
+          } else {
+            current += char;
+          }
+        }
+        parts.push(current.trim());
+      } else {
+        parts = line.split('\t').map(function(p){ return p.trim(); });
+      }
+      
+      if (parts.length < 15) continue;
+      
+      var imageUrl = parts[1].replace(/^"|"$/g, '').trim();
+      var productDesc = parts[3].replace(/^"|"$/g, '').trim();
+      var originPrice = parts[4].replace(/^"|"$/g, '').trim();
+      var discountPrice = parts[5].replace(/^"|"$/g, '').trim();
+      var discount = parts[6].replace(/^"|"$/g, '').trim();
+      var currency = parts[7].replace(/^"|"$/g, '').trim();
+      var promotionUrl = parts[14].replace(/^"|"$/g, '').trim();
+      var codeName = parts[15] ? parts[15].replace(/^"|"$/g, '').trim() : "";
+
+      if (!imageUrl || !promotionUrl) continue;
+
+      var title = productDesc || "Product";
+      var price = "";
+      if (discountPrice && discountPrice !== "0" && discountPrice !== "") {
+        price = (currency ? currency + " " : "") + discountPrice;
+      } else {
+        price = (currency ? currency + " " : "") + originPrice;
+      }
+      
+      var discountText = "";
+      if (discount && discount !== "0" && discount !== "") {
+        discountText = "-" + discount + (discount.includes('%') ? '' : '%');
+      }
+
+      products.push({ 
+        title: title, 
+        image: imageUrl, 
+        price: price, 
+        discount: discountText,
+        category: "Hot Deal", 
+        link: promotionUrl,
+        code: codeName
+      });
+    }
+    return products;
+  }
+
+  async function loadHotProducts() {
+    if (isLoadingHot) return;
+    isLoadingHot = true;
+    var grid = $("hot-product-grid");
+    var sentinel = $("hot-sentinel");
+    sentinel.style.display = "flex";
+    sentinel.innerHTML = '<div class="spinner"></div> <span>' + t("loading") + '</span>';
+
+    if (!hotProductsCache['hot_deals']) {
+      try {
+        var response = await fetch(HOT_FILES.hot_deals);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        var text = await response.text();
+        hotProductsCache['hot_deals'] = parseHotData(text);
+        if (hotProductsCache['hot_deals'].length === 0) {
+          sentinel.innerHTML = '<div style="color:var(--brand); text-align:center; padding:30px 20px; background:var(--card); border-radius:16px; border:1px dashed var(--brand); width:100%;"><div style="font-size:2rem; margin-bottom:10px;">⚠️</div><p style="font-weight:800; font-size:1.1rem; margin-bottom:8px;">No Products Found</p><p style="font-size:0.85rem; color:var(--text-dim); line-height:1.6;">Please check the file path and content.</p></div>';
+          isLoadingHot = false;
+          return;
+        }
+      } catch (e) {
+        sentinel.innerHTML = '<div style="color:var(--brand); text-align:center; padding:30px 20px; background:var(--card); border-radius:16px; border:1px dashed var(--brand); width:100%;"><div style="font-size:2rem; margin-bottom:10px;">⚠️</div><p style="font-weight:800; font-size:1.1rem; margin-bottom:8px;">File Could Not Be Read</p><p style="font-size:0.85rem; color:var(--text-dim); line-height:1.6;">Error: ' + e.message + '</p></div>';
+        isLoadingHot = false;
+        return;
+      }
+    }
+    
+    currentDisplayList = dailyShuffle(hotProductsCache['hot_deals']);
+    hotDisplayIndex = 0;
+    grid.innerHTML = "";
+    loadMoreHotProducts();
+    setupHotObserver();
+    isLoadingHot = false;
+  }
+
+  function loadMoreHotProducts() {
+    var grid = $("hot-product-grid");
+    var sentinel = $("hot-sentinel");
+    var end = Math.min(hotDisplayIndex + HOT_BATCH_SIZE, HOT_MAX_LIMIT, currentDisplayList.length);
+    var batch = currentDisplayList.slice(hotDisplayIndex, end);
+    batch.forEach(function(p){
+      appendProductCard(grid, p);
+    });
+    hotDisplayIndex = end;
+    if (hotDisplayIndex >= HOT_MAX_LIMIT || hotDisplayIndex >= currentDisplayList.length) {
+      sentinel.style.display = "none";
+      if (hotObserver) hotObserver.disconnect();
+      appendDownloadCTA(grid);
+    } else {
+      sentinel.style.display = "flex";
+    }
+  }
+
+  function appendProductCard(grid, p) {
+    var card = document.createElement("a");
+    card.className = "product-card";
+    card.href = p.link;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    
+    var badgeHtml = p.discount ? '<div class="product-badge discount-badge">' + p.discount + '</div>' : '';
+    var codeHtml = p.code && p.code !== "null" && p.code !== "" ? '<div class="product-code">🏷️ ' + p.code + '</div>' : '';
+
+    card.innerHTML = '<div class="product-img-wrap">' +
+      '<div class="product-img-loading"></div>' +
+      '<img class="product-img" src="' + p.image + '" alt="' + p.title.replace(/"/g, '&quot;') + '" loading="lazy" onload="this.classList.add(\'loaded\'); this.parentElement.querySelector(\'.product-img-loading\').style.display=\'none\';" onerror="this.style.display=\'none\';">' +
+      badgeHtml + '</div>' +
+      '<div class="product-info">' +
+      '<div class="product-title">' + p.title + '</div>' +
+      codeHtml +
+      '<div class="product-price">' + p.price + '</div>' +
+      '<button class="product-cta">' + t("explore") + ' ↗</button></div>';
+    grid.appendChild(card);
+  }
+
+  function appendDownloadCTA(grid) {
+    var cta = document.createElement("div");
+    cta.className = "cta-download-card";
+    cta.innerHTML = '<div style="font-size: 2.5rem;">📱</div>' +
+      '<h3>' + t("hotDownloadTitle") + '</h3>' +
+      '<p>' + t("hotDownloadDesc") + '</p>' +
+      '<a href="' + PLAY_STORE_HOT_APP_LINK + '" target="_blank" class="cta-btn">' +
+      '<span>▶</span> ' + t("hotDownloadBtn") + '</a>';
+    grid.appendChild(cta);
+  }
+
+  function appendNoResultCTA(grid) {
+    var cta = document.createElement("div");
+    cta.className = "cta-no-result-card";
+    cta.innerHTML = '<div style="font-size: 2.5rem;">🔍</div>' +
+      '<h3>' + t("hotNoResultTitle") + '</h3>' +
+      '<p>' + t("hotNoResultDesc") + '</p>' +
+      '<a href="' + PLAY_STORE_HOT_APP_LINK + '" target="_blank" class="cta-btn">' +
+      '<span>▶</span> ' + t("hotNoResultBtn") + '</a>';
+    grid.appendChild(cta);
+  }
+
+  function setupHotObserver() {
+    if (hotObserver) hotObserver.disconnect();
+    hotObserver = new IntersectionObserver(function(entries){
+      if (entries[0].isIntersecting && !isSearchMode) loadMoreHotProducts();
+    }, { rootMargin: "200px" });
+    hotObserver.observe($("hot-sentinel"));
+  }
+
+  function performSearch(query) {
+    var grid = $("hot-product-grid");
+    var sentinel = $("hot-sentinel");
+    grid.innerHTML = "";
+    if (hotObserver) hotObserver.disconnect();
+    sentinel.style.display = "none";
+
+    query = (query || "").trim().toLowerCase();
+    if (!query) {
+      isSearchMode = false;
+      currentDisplayList = dailyShuffle(hotProductsCache['hot_deals']);
+      hotDisplayIndex = 0;
+      loadMoreHotProducts();
+      setupHotObserver();
+      return;
+    }
+
+    isSearchMode = true;
+    var filtered = hotProductsCache['hot_deals'].filter(function(p){
+      return (p.title && p.title.toLowerCase().includes(query)) ||
+             (p.category && p.category.toLowerCase().includes(query)) ||
+             (p.price && p.price.toLowerCase().includes(query)) ||
+             (p.code && p.code.toLowerCase().includes(query));
+    });
+
+    if (filtered.length === 0) {
+      appendNoResultCTA(grid);
+      return;
+    }
+
+    filtered = dailyShuffle(filtered);
+    currentDisplayList = filtered;
+    hotDisplayIndex = 0;
+
+    var end = Math.min(HOT_MAX_LIMIT, filtered.length);
+    var batch = filtered.slice(0, end);
+    batch.forEach(function(p){
+      appendProductCard(grid, p);
+    });
+    hotDisplayIndex = end;
+
+    if (hotDisplayIndex >= filtered.length || hotDisplayIndex >= HOT_MAX_LIMIT) {
+      appendDownloadCTA(grid);
+    }
+  }
+
+  var searchInput = $("hotSearchInput");
+  var searchClear = $("hotSearchClear");
+  var searchTimeout = null;
+  searchInput.addEventListener("input", function(e){
+    var val = e.target.value;
+    if (val.length > 0) {
+      searchClear.classList.add("visible");
+    } else {
+      searchClear.classList.remove("visible");
+    }
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(function(){
+      performSearch(val);
+    }, 300);
+  });
+  searchClear.addEventListener("click", function(){
+    searchInput.value = "";
+    searchClear.classList.remove("visible");
+    performSearch("");
+    searchInput.focus();
+  });
+
+  function openModal(name) {
+    var el = $(name + "Modal");
+    if (el) el.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal(name) {
+    var el = $(name + "Modal");
+    if (el) el.classList.remove("open");
+    if (!document.querySelector(".modal-ov.open")) document.body.style.overflow = "";
+  }
+  $("settingsBtn").addEventListener("click", function(){ openModal("settings"); });
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click", function(){ closeModal(b.getAttribute("data-close")); });
+  });
+  document.querySelectorAll(".legal-btn").forEach(function(b){
+    b.addEventListener("click", function(){ openModal(b.getAttribute("data-modal")); });
+  });
+  document.querySelectorAll(".modal-ov").forEach(function(ov){
+    ov.addEventListener("click", function(e){
+      if (e.target === ov) { ov.classList.remove("open"); if (!document.querySelector(".modal-ov.open")) document.body.style.overflow = ""; }
+    });
+  });
+
+  var pages = { home: "page-home", promo: "page-promo", hot: "page-hot", info: "page-info" };
+  function showPage(name) {
+    if (!pages[name]) name = "home";
+    Object.keys(pages).forEach(function(k){
+      var el = $(pages[k]);
+      if (el) el.classList.toggle("active", k === name);
+    });
+    document.querySelectorAll(".nav-btn").forEach(function(n){
+      n.classList.toggle("active", n.getAttribute("data-page") === name);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    
+    if (name === "hot" && currentDisplayList.length === 0 && !isLoadingHot) {
+      loadHotProducts();
+    }
+  }
+  document.querySelectorAll(".nav-btn").forEach(function(item){
+    item.addEventListener("click", function(){ showPage(item.getAttribute("data-page")); });
+  });
+
+  /* ============ SAYFA YÜKLEME ============ */
+  renderCategories();
+  renderPromoList();
+  
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k = el.getAttribute("data-i18n");
+    if (I18N[currentLang][k] !== undefined) el.textContent = I18N[currentLang][k];
+  });
+  
+  document.querySelectorAll(".lang-btn").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-lang") === currentLang);
+  });
+  
+  $("toast").textContent = I18N[currentLang].copied;
+  $("privacyBody").innerHTML = PRIVACY[currentLang] || PRIVACY.en;
+  $("termsBody").innerHTML = TERMS[currentLang] || TERMS.en;
+  
+  applyAppMode(appMode, false);
+  
+  var searchInputInit = $("hotSearchInput");
+  if (searchInputInit) searchInputInit.placeholder = t("hotSearchPlaceholder");
+})();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <title>Affiliate Marketing</title>
-<!-- SheetJS Kütüphanesi (XLS/XLSX okumak için) -->
+<!-- SheetJS Kütüphanesi (.xls ve .xlsx okumak için) -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
@@ -21,7 +21,7 @@
     --brand-soft: rgba(232,93,0,0.10); --blue: #1a6dff; --border: rgba(0,0,0,0.08);
     --border-strong: rgba(0,0,0,0.14); --shadow: rgba(0,0,0,0.10);
     --header-bg: rgba(245,247,251,0.92); --modal-bg: #ffffff; --success: #15803d;
-  } 
+  }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { min-height:100%; }
   body {
@@ -571,7 +571,7 @@
   var PLAY_URL = "https://play.google.com/store/apps/details?id=com.DaaStudio.AliExpressAffiliate";
   
   var HOT_FILES = {
-    hot_deals: 'hot_products/hot_deals.xls'   
+    hot_deals: 'hot_products/hot_deals.xls'
   };
   
   var hotProductsCache = {};
@@ -1085,10 +1085,8 @@
       featGrid.appendChild(a);
     });
 
-    var secHead = document.createElement("div");
-    secHead.className = "sec-head";
-    secHead.innerHTML = '<div class="sec-title"><span class="bar"></span><h2>' + t("allCategories") + '</h2></div>';
-    catList.appendChild(secHead);
+    // Çift başlık sorununu çözmek için buradaki manuel başlık oluşturma kaldırıldı.
+    // HTML'deki mevcut <div class="sec-head">...</div> yapısı kullanılıyor.
 
     allCats.forEach(function(cat){
       var a = document.createElement("a");
@@ -1219,7 +1217,7 @@
       }
       return products;
     } catch (e) {
-      console.error("XLSX Parse Error:", e);
+      console.error("XLS Parse Error:", e);
       return [];
     }
   }

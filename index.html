@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <title>Affiliate Marketing</title>
@@ -277,7 +278,7 @@
     z-index: 3;
   }
   .product-badge.discount-badge { background: #ff3b30; color: #fff; }
-  .product-code { font-size: 0.75rem; color: var(--brand2); font-weight: 700; background: var(--brand-soft); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-top: 6px; }
+  .product-code { font-size: 0.75rem; color: var(--brand2); font-weight: 700; background: var(--brand-soft); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-top: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   
   .product-info { padding: 12px; display:flex; flex-direction:column; gap: 6px; flex: 1; }
   .product-title {
@@ -600,6 +601,19 @@
       var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
     }
     return arr;
+  }
+
+  // Gelişmiş Resim URL Temizleme ve Güvenli Hale Getirme
+  function cleanImageUrl(url) {
+    if (!url) return "";
+    // Görünmez karakterleri (\r, \n, \t) temizle, başındaki/sonundaki boşlukları at
+    var cleaned = String(url).replace(/[\r\n\t]+/g, "").trim();
+    try {
+      // URL'yi güvenli hale getir (encodeURI, http:// gibi kısımları bozmaz, sadece özel karakterleri ve boşlukları %20 yapar)
+      return encodeURI(cleaned);
+    } catch (e) {
+      return cleaned;
+    }
   }
 
   var CATEGORIES = [
@@ -1085,9 +1099,6 @@
       featGrid.appendChild(a);
     });
 
-    // Çift başlık sorununu çözmek için buradaki manuel başlık oluşturma kaldırıldı.
-    // HTML'deki mevcut <div class="sec-head">...</div> yapısı kullanılıyor.
-
     allCats.forEach(function(cat){
       var a = document.createElement("a");
       a.className = "cat-card"; a.href = cat.url; a.rel = "noopener noreferrer";
@@ -1176,12 +1187,11 @@
       var jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
       
       var products = [];
-      // Satır 0 başlık, veri 1. satırdan başlar
       for (var i = 1; i < jsonData.length; i++) {
         var row = jsonData[i];
         if (!row || row.length < 15) continue;
         
-        var imageUrl = (row[1] || "").toString().trim();
+        var imageUrl = cleanImageUrl(row[1]);
         var productDesc = (row[3] || "").toString().trim();
         var originPrice = (row[4] || "").toString().trim();
         var discountPrice = (row[5] || "").toString().trim();
@@ -1253,9 +1263,7 @@
     hotDisplayIndex = 0;
     grid.innerHTML = "";
     
-    // ÜRÜN LİSTESİNİN EN ÜSTÜNE CTA EKLEME
     appendDownloadCTA(grid);
-    
     loadMoreHotProducts();
     setupHotObserver();
     isLoadingHot = false;
@@ -1273,7 +1281,6 @@
     if (hotDisplayIndex >= HOT_MAX_LIMIT || hotDisplayIndex >= currentDisplayList.length) {
       sentinel.style.display = "none";
       if (hotObserver) hotObserver.disconnect();
-      // Alt kısma da ekleyelim (zaten üstte var, ama 100 ürün sonrası tekrar görmek iyi olur)
       appendDownloadCTA(grid);
     } else {
       sentinel.style.display = "flex";
@@ -1288,17 +1295,62 @@
     card.rel = "noopener noreferrer";
     
     var badgeHtml = p.discount ? '<div class="product-badge discount-badge">' + p.discount + '</div>' : '';
-    var codeHtml = p.code ? '<div class="product-code">🏷️ ' + p.code + '</div>' : '';
-
-    card.innerHTML = '<div class="product-img-wrap">' +
+    
+    var imgHtml = '<div class="product-img-wrap">' +
       '<div class="product-img-loading"></div>' +
-      '<img class="product-img" src="' + p.image + '" alt="' + p.title.replace(/"/g, '&quot;') + '" loading="lazy" onload="this.classList.add(\'loaded\'); this.parentElement.querySelector(\'.product-img-loading\').style.display=\'none\';" onerror="this.style.display=\'none\';">' +
-      badgeHtml + '</div>' +
-      '<div class="product-info">' +
-      '<div class="product-title">' + p.title + '</div>' +
-      codeHtml +
-      '<div class="product-price">' + p.price + '</div>' +
-      '<button class="product-cta">' + t("explore") + ' ↗</button></div>';
+      '<img class="product-img" src="' + p.image + '" alt="Product" loading="lazy" ' +
+      'onload="this.classList.add(\'loaded\'); this.parentElement.querySelector(\'.product-img-loading\').style.display=\'none\';" ' +
+      'onerror="if(!this.dataset.retried){this.dataset.retried=\'1\'; var self=this; setTimeout(function(){ var sep=self.src.includes(\'?\')?\'&\':\'?\'; self.src=self.src.split(\'?\')[0] + sep + \'_retry=\' + Date.now(); }, 500);} else { this.style.display=\'none\'; this.parentElement.querySelector(\'.product-img-loading\').style.display=\'none\'; }">' +
+      badgeHtml + '</div>';
+
+    var infoDiv = document.createElement("div");
+    infoDiv.className = "product-info";
+    
+    var titleDiv = document.createElement("div");
+    titleDiv.className = "product-title";
+    titleDiv.textContent = p.title;
+    
+    infoDiv.appendChild(titleDiv);
+
+    if (p.code) {
+      var codeWrap = document.createElement("div");
+      codeWrap.style.cssText = "display:flex; align-items:center; gap:6px; margin-top:6px;";
+      
+      var codeSpan = document.createElement("span");
+      codeSpan.className = "product-code";
+      codeSpan.textContent = "🏷️ " + p.code;
+      
+      var copyBtn = document.createElement("button");
+      copyBtn.className = "copy-code-btn";
+      copyBtn.innerHTML = "📋";
+      copyBtn.style.cssText = "background:var(--brand-soft); border:1px solid var(--border); color:var(--brand2); border-radius:6px; padding:4px 8px; font-size:0.75rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px; flex-shrink:0; transition:all 0.2s;";
+      copyBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        copyToClipboard(p.code, function() {
+          showToast(t("copied"));
+          copyBtn.innerHTML = "✅";
+          setTimeout(function() { copyBtn.innerHTML = "📋"; }, 1500);
+        });
+      });
+      
+      codeWrap.appendChild(codeSpan);
+      codeWrap.appendChild(copyBtn);
+      infoDiv.appendChild(codeWrap);
+    }
+
+    var priceDiv = document.createElement("div");
+    priceDiv.className = "product-price";
+    priceDiv.textContent = p.price;
+    infoDiv.appendChild(priceDiv);
+
+    var ctaBtn = document.createElement("button");
+    ctaBtn.className = "product-cta";
+    ctaBtn.textContent = t("explore") + " ↗";
+    infoDiv.appendChild(ctaBtn);
+
+    card.innerHTML = imgHtml;
+    card.appendChild(infoDiv);
     grid.appendChild(card);
   }
 
@@ -1344,8 +1396,6 @@
       isSearchMode = false;
       currentDisplayList = dailyShuffle(hotProductsCache['hot_deals']);
       hotDisplayIndex = 0;
-      
-      // Arama temizlenince tekrar en üste CTA koy
       appendDownloadCTA(grid);
       loadMoreHotProducts();
       setupHotObserver();

@@ -1014,8 +1014,10 @@
   } catch(e) {}
   
   function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    try { localStorage.setItem("theme", theme); } catch(e) {}
+  document.documentElement.setAttribute("data-theme", theme);
+  var sw = $("themeSwitch");
+  if (sw) sw.classList.toggle("on", theme === "dark"); // <-- EKLENEN SATIR
+  try { localStorage.setItem("theme", theme); } catch(e) {}
   }
   
   function applyAppMode(mode, sendMessage) {

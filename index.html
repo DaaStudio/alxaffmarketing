@@ -397,16 +397,6 @@
 
 <div class="bg-layer"><div class="grid"></div></div>
 
-<header>
-  <div class="brand">
-    <img class="brand-logo" src="alxlogo.png" alt="Daa Studio">
-    <div class="brand-title">Affiliate <b>Marketing</b></div>
-  </div>
-  <div class="header-actions">
-    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
-  </div>
-</header>
-
 <div class="page active" id="page-home">
   <section class="hero">
     <div class="hero-badge"><span class="dot"></span><span data-i18n="heroBadge">Global Marketplace</span></div>
@@ -511,6 +501,7 @@
   <button class="nav-btn" type="button" data-page="promo"><span class="ni">🎟️</span><span data-i18n="navPromo">Promo</span></button>
   <button class="nav-btn" type="button" data-page="hot"><span class="ni">🔥</span><span data-i18n="navHot">Hot Products</span></button>
   <button class="nav-btn" type="button" data-page="info"><span class="ni">ℹ️</span><span data-i18n="navInfo">Info</span></button>
+  <button class="nav-btn" type="button" id="settingsBtn" aria-label="Settings"><span class="ni">⚙️</span><span data-i18n="settingsTitle">Settings</span></button>
 </nav>
 
 <div class="modal-ov" id="settingsModal">
@@ -1014,10 +1005,10 @@
   } catch(e) {}
   
   function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  var sw = $("themeSwitch");
-  if (sw) sw.classList.toggle("on", theme === "dark"); // <-- EKLENEN SATIR
-  try { localStorage.setItem("theme", theme); } catch(e) {}
+    document.documentElement.setAttribute("data-theme", theme);
+    var sw = $("themeSwitch");
+    if (sw) sw.classList.toggle("on", theme === "dark");
+    try { localStorage.setItem("theme", theme); } catch(e) {}
   }
   
   function applyAppMode(mode, sendMessage) {
